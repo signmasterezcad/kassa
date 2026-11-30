@@ -293,6 +293,9 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.22.0 (sahibinin istəyi: alış qiyməti hər dəfə fərqlidir; 12 ₼-lıq A3 paçkası Midaya göndəriləndə orta maya ilə 14.97 göründü):** göndərmə sətrində **Məbləğ ₼ (istəyə görə)** `#xf_amt` →
   `sendTransfer(mid,q,to,amt)`: boşdursa əvvəlki kimi `q × orta maya`; yazılıbsa `tc = amt`, transferdə `cost = amt/q`, `own:1`, göndərən şöbədə qalan malın mayası `(qalıq×maya − amt)/(qalan)` (≥0) —
   şöbənin anbar dəyəri dəqiq `amt` qədər azalır. Alış qeydi (`pay:"xfer"`) və qəbul edən şöbə də bu məbləğlə. Barkodla mal alışında qiymət həmişə əl ilə yazılırdı (izah olundu).
+- **v1.23.0 (sahibinin istəyi):** Studiya → **Sənəd şəkli** (`st_sened`) və **Sənəd şəkili Kostyum montaj** (`st_kostyum` / sahibinin öz düyməsi — studiya bölməsində adı `norm` ilə "sened sek…" ilə başlayan hər düymə)
+  10x15 foto kimi: `src` = `fk_1015`-in Samir (sp1) 10x15 malı (`S.mig.senedSrc`, bir dəfə; Vəfa `src2` qoşulmadı — sahibi yalnız Samir dedi) → basanda "Özümüz / Samir Foto" soruşulur;
+  Samir seçiləndə `scost` = say × Samirin 10x15 qiyməti → `suppAutoDebt` ilə Samirə borc; Özümüz → **hər açılışda** reseptə bu şöbənin 10x15 materialı 1 vərəq (polaroid qaydası kimi).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

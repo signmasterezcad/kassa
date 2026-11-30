@@ -513,6 +513,19 @@ let n = 0;
     const k2 = ok2 && Math.abs(pu2.total + 3.6) < 1e-9 && Math.abs(m.cost - 0.036) < 1e-9;
     S.materials = JSON.parse(bM); S.purchases = JSON.parse(bP); S.transfers = JSON.parse(bT); S.branches = JSON.parse(bB); CL.cfg = bC; save(); return [k1, k2]; });
   ok(r.every(Boolean), 'v1.22.0: göndərmədə əl ilə məbləğ (12 ₼ → qalan maya 0.036), boş — orta maya ilə ' + JSON.stringify(r));}
+  // v1.23.0: Sənəd şəkli / Kostyum montaj — Samir Foto (10x15 kimi) və ya Özümüz (10x15 foto kağızı)
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.senedSrc; delete S.mig.senedSrc;
+    let sc = S.cats.find(c => c.id === 'studiya'); if (!sc) { sc = { id: 'studiya', name: 'Studiya' }; S.cats.push(sc); }
+    if (!S.items.some(i => i.id === 'st_sened')) S.items.push({ id: 'st_sened', name: 'Sənəd Şəkli', cat: sc.id, recipe: [], tiers: [[1, 2]] });
+    S.items.push({ id: 'stX', name: 'Sənəd şəkili Kostyum montaj', cat: sc.id, recipe: [], tiers: [[1, 5]] });
+    S.items.filter(i => i.id === 'st_sened').forEach(i => { delete i.src; i.recipe = [] });
+    S.materials.push({ id: 'm1015T', name: 'Foto kağız 10x15 T', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });
+    const f = S.items.find(i => i.id === 'fk_1015'); const fr = f ? JSON.stringify(f.recipe) : null; if (f) f.recipe = [['m1015T', 1]];
+    upgrade();
+    const A = ['st_sened', 'stX'].map(id => S.items.find(i => i.id === id)), sp = S.suppliers.find(x => x.id === 'sp1');
+    const res = A.map(i => !!i.src && i.src.supp === 'sp1' && /10\s*x\s*15/i.test(sp.items.find(y => y.id === i.src.item)?.name || '') && i.recipe.some(([m]) => m === 'm1015T'));
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.senedSrc = 1; else delete S.mig.senedSrc; return res; });
+  ok(r.every(Boolean), 'v1.23.0: Sənəd şəkli və Kostyum montaj — Samir 10x15 seçimi + 1 vərəq 10x15 reseptdə ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();
