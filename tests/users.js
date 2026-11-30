@@ -495,13 +495,13 @@ let n = 0;
   ok(r.every(Boolean), 'v1.20.0: kassir expView-sız yalnız xərc formasını görür, icazə ilə hamısını ' + JSON.stringify(r));}
   // v1.21.0: histAll olmayan kassir Satış tarixçəsində yalnız son 7 günü görür
   {const r = await p.evaluate(() => { const bMe = me, bS = JSON.stringify(S.sales), D = 864e5;
-    S.sales.push({ id: 'hOld', ts: Date.now() - 10 * D, total: 7.77, pay: 'nağd', worker: 'X', lines: [{ id: 'x', name: 'Köhnə satış Q', q: 1, sum: 7.77 }] },
-      { id: 'hNew', ts: Date.now() - 3 * D, total: 3.33, pay: 'nağd', worker: 'X', lines: [{ id: 'x', name: 'Yeni satış Q', q: 1, sum: 3.33 }] });
+    S.sales.push({ id: 'hOld', ts: Date.now() - 4 * D, total: 7.77, pay: 'nağd', worker: 'X', lines: [{ id: 'x', name: 'Köhnə satış Q', q: 1, sum: 7.77 }] },
+      { id: 'hNew', ts: Date.now() - 1 * D, total: 3.33, pay: 'nağd', worker: 'X', lines: [{ id: 'x', name: 'Yeni satış Q', q: 1, sum: 3.33 }] });
     me = { id: 'kT', name: 'Test kassir', role: 'kassir', perms: { hist: 1 } }; openHist(); hFrom = ''; hTo = ''; renderHist();
-    const T = $('hBody').textContent, k1 = !/Köhnə satış Q/.test(T) && /Yeni satış Q/.test(T) && hFrom === dayKey(Date.now() - 6 * D) && $('hFrom').min === hFrom;
+    const T = $('hBody').textContent, k1 = !/Köhnə satış Q/.test(T) && /Yeni satış Q/.test(T) && hFrom === dayKey(Date.now() - 2 * D) && $('hFrom').min === hFrom;
     me.perms.histAll = 1; hFrom = hTo = ''; renderHist(); const k2 = /Köhnə satış Q/.test($('hBody').textContent);
     me = bMe; S.sales = JSON.parse(bS); document.querySelectorAll('.ov').forEach(o => o.hidden = true); return [k1, k2]; });
-  ok(r.every(Boolean), 'v1.21.0: kassir histAll-sız yalnız son 7 gün, icazə ilə bütün günlər ' + JSON.stringify(r));}
+  ok(r.every(Boolean), 'v1.21.0: kassir histAll-sız yalnız son 3 gün, icazə ilə bütün günlər ' + JSON.stringify(r));}
   // v1.22.0: şöbələrarası göndərmədə məbləği əl ilə yazmaq
   {const r = await p.evaluate(() => { const bM = JSON.stringify(S.materials), bP = JSON.stringify(S.purchases), bT = JSON.stringify(S.transfers || []), bB = JSON.stringify(S.branches), bC = CL.cfg;
     CL.cfg = {}; S.branches = [{ id: 'main', name: 'Hövsan' }, { id: 'mida1', name: 'Mida' }];
