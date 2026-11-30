@@ -526,6 +526,14 @@ let n = 0;
     const res = A.map(i => !!i.src && i.src.supp === 'sp1' && /10\s*x\s*15/i.test(sp.items.find(y => y.id === i.src.item)?.name || '') && i.recipe.some(([m]) => m === 'm1015T'));
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.senedSrc = 1; else delete S.mig.senedSrc; return res; });
   ok(r.every(Boolean), 'v1.23.0: Sənəd şəkli və Kostyum montaj — Samir 10x15 seçimi + 1 vərəq 10x15 reseptdə ' + JSON.stringify(r));}
+  // v1.24.0: Çərçivə və Satış → Konvert A6/A5/A4 + anbardakı konvertə qoşulma
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bC = JSON.stringify(S.cats), bMig = !!S.mig.konvert; delete S.mig.konvert;
+    if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' });
+    S.items = S.items.filter(i => !/^kv_/.test(i.id)); S.materials.push({ id: 'mKv5', name: 'Konvert A5 ağ', unit: 'ədəd', stock: 100, cost: 0.1, min: 0 });
+    upgrade(); const g = id => S.items.find(i => i.id === id);
+    const res = [g('kv_a6')?.tiers[0][1] === 0.2, g('kv_a5')?.tiers[0][1] === 0.5, g('kv_a4')?.tiers[0][1] === 0.8, g('kv_a5').cat === 'cerceve', g('kv_a5').recipe.some(([m]) => m === 'mKv5'), !g('kv_a4').recipe.length];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.konvert = 1; else delete S.mig.konvert; return res; });
+  ok(r.every(Boolean), 'v1.24.0: Konvert A6 0.20 / A5 0.50 / A4 0.80, A5 anbardakı konvertə qoşuldu ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

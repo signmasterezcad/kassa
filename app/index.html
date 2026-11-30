@@ -749,7 +749,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.23.0";
+const APP_VERSION="1.24.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1143,6 +1143,14 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
       if(src){S.mig.senedSrc=1;SD.forEach(i=>{if(!i.src)i.src={supp:src.supp,item:src.item}})}}
     const own=(f?.recipe||[]).find(([m])=>mat(m)),M=own?mat(own[0]):(S.materials||[]).filter(m=>/10\s*[xх×]\s*15/i.test(m.name||"")&&!/çərçivə|cerceve|plaket/i.test(m.name||"")).pop();
     if(M)SD.forEach(i=>{i.recipe=i.recipe||[];if(!i.recipe.some(([m])=>mat(m)))i.recipe.push([M.id,1])})}
+  // v1.24.0 (sahibinin istəyi): "Çərçivə və Satış" bölməsinə Konvert A6 0.20 / A5 0.50 / A4 0.80 (qrupsuz).
+  // Anbarda adında "konvert" + ölçü (A6/A5/A4) olan mal varsa hər açılışda həmin düyməyə 1 ədəd qoşulur (şöbəyə görə).
+  {const cc=S.cats.find(c=>c.id==="cerceve")||S.cats.find(c=>/^cerc[iə]ve/.test(norm(c.name))||/^cercive/.test(norm(c.name)));
+    const KV=[["kv_a6","Konvert A6",0.2,"a6"],["kv_a5","Konvert A5",0.5,"a5"],["kv_a4","Konvert A4",0.8,"a4"]];
+    if(!S.mig.konvert&&cc){S.mig.konvert=1;KV.forEach(([id,n,pr])=>{if(!S.items.some(i=>i.id===id))S.items.push({id,name:n,cat:cc.id,icon:"✉️",color:"#0e7490",fav:0,ink:0,recipe:[],tiers:[[1,pr]]})})}
+    KV.forEach(([id,,,sz])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.recipe=it.recipe||[];
+      const M=(S.materials||[]).filter(m=>/konvert|zərf|zerf/.test(norm(m.name))&&new RegExp("(^|[^a-z0-9])"+sz+"([^0-9]|$)").test(norm(m.name))).pop();
+      if(M&&!it.recipe.some(([m])=>m===M.id)&&!it.recipe.some(([m])=>{const X=mat(m);return X&&/konvert|zərf|zerf/.test(norm(X.name))}))it.recipe.push([M.id,1])})}
   // v0.88.0 (audit): id-siz zay qeydləri buludda vaxta görə tanınırdı — sayımda eyni anda yazılan iki qeyd bir-birini əzirdi.
   // Hər cihazda eyni id çıxsın deyə id vaxtdan + materialdan qurulur.
   (S.waste||[]).forEach(w=>{if(w&&w.id==null)w.id="w"+w.ts+"_"+(w.mat||"")});
