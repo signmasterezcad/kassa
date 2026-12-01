@@ -534,6 +534,12 @@ let n = 0;
     const res = [g('kv_a6')?.tiers[0][1] === 0.2, g('kv_a5')?.tiers[0][1] === 0.5, g('kv_a4')?.tiers[0][1] === 0.8, g('kv_a5').cat === 'cerceve', g('kv_a5').recipe.some(([m]) => m === 'mKv5'), !g('kv_a4').recipe.length];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.konvert = 1; else delete S.mig.konvert; return res; });
   ok(r.every(Boolean), 'v1.24.0: Konvert A6 0.20 / A5 0.50 / A4 0.80, A5 anbardakı konvertə qoşuldu ' + JSON.stringify(r));}
+  // v1.25.0: Çox şəkilli çərçivə — qiymət satanda, maya yox
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bC = JSON.stringify(S.cats), bMig = !!S.mig.coxCer; delete S.mig.coxCer;
+    if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' }); S.items = S.items.filter(i => i.id !== 'cer_cox'); upgrade();
+    const it = S.items.find(i => i.id === 'cer_cox'), res = [!!it && it.free === 1 && it.cat === 'cerceve' && !it.recipe.length && !it.noteReq];
+    S.items = JSON.parse(bI); S.cats = JSON.parse(bC); if (bMig) S.mig.coxCer = 1; else delete S.mig.coxCer; return res; });
+  ok(r.every(Boolean), 'v1.25.0: Çox şəkilli çərçivə düyməsi (qiymət satanda, maya yoxdur) ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

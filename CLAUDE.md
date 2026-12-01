@@ -298,6 +298,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   Samir seçiləndə `scost` = say × Samirin 10x15 qiyməti → `suppAutoDebt` ilə Samirə borc; Özümüz → **hər açılışda** reseptə bu şöbənin 10x15 materialı 1 vərəq (polaroid qaydası kimi).
 - **v1.24.0 (sahibinin istəyi):** "Çərçivə və Satış" bölməsinə (id `cerceve`, sahibi adını dəyişib) qrupsuz ✉️ **Konvert A6 0.20** `kv_a6`, **A5 0.50** `kv_a5`, **A4 0.80** `kv_a4` (`S.mig.konvert`);
   hər açılışda anbarda adında "konvert/zərf" + eyni ölçü (a6/a5/a4) olan mal reseptə 1 ədəd qoşulur (şöbəyə görə).
+- **v1.25.0 (sahibinin istəyi):** "Çərçivə və Satış" → 🖼️ **Çox şəkilli çərçivə** `cer_cox` (`S.mig.coxCer`): `free:1` (qiymət satanda yazılır), qeyd istəyə görə, resept/maya yoxdur → satış tam xalis gəlir sayılır.
+  Sahibi sonra maya və sabit qiymət(lər) deyəcək.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
