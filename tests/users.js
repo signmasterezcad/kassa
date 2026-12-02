@@ -540,6 +540,12 @@ let n = 0;
     const it = S.items.find(i => i.id === 'cer_cox'), res = [!!it && it.free === 1 && it.cat === 'cerceve' && !it.recipe.length && !it.noteReq];
     S.items = JSON.parse(bI); S.cats = JSON.parse(bC); if (bMig) S.mig.coxCer = 1; else delete S.mig.coxCer; return res; });
   ok(r.every(Boolean), 'v1.25.0: Çox şəkilli çərçivə düyməsi (qiymət satanda, maya yoxdur) ' + JSON.stringify(r));}
+  // v1.26.0: 🎨 Tema — Ayarlar → Tema (admin), seçim #grid/#tabs/#sideNav-a data-skin
+  {const r = await p.evaluate(() => { const ok1 = setTabs().some(([k]) => k === 'tema'); mode = 'set'; rtab = 'tema'; $('ovRep').hidden = false; renderRep();
+    const n = document.querySelectorAll('#rbody .skcard').length; document.querySelector('[data-act=skin][data-k=lent]').click();
+    const ok2 = curSkin() === 'lent' && $('grid').dataset.skin === 'lent' && $('tabs').dataset.skin === 'lent' && $('sideNav').dataset.skin === 'lent';
+    setSkin('klassik'); document.querySelectorAll('.ov').forEach(o => o.hidden = true); return [ok1, n === SKINS.length, ok2, $('grid').dataset.skin === 'klassik']; });
+  ok(r.every(Boolean), 'v1.26.0: 🎨 Tema seçimi işləyir ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

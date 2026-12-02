@@ -30,6 +30,45 @@ details.rsec>summary::before{content:"▸";display:inline-block;transition:trans
 details.rsec[open]>summary::before{transform:rotate(90deg)}
 details.rsec[open]{padding-bottom:10px}
 .rrange .rrsep{align-self:center;font-weight:700;opacity:.75;margin-left:8px}
+
+/* v1.26.0 🎨 Temalar (data-skin) */
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.skcard{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2);display:grid;gap:8px}.skcard.on{border-color:var(--ok,#16a34a)}
+.skh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.skp.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;border-radius:12px}.skp .svc{min-height:96px;cursor:default;padding:10px 4px}.skp .svc .nm{font-size:15px}.skp .svc .ic{font-size:26px}.skp .svc .pr{white-space:nowrap;font-size:13px}
+/* kart */
+[data-skin=kart] .svc:not(.addtile){background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.12);gap:7px}
+[data-skin=kart] .svc .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,var(--panel))}
+[data-skin=kart] .svc .pr,[data-skin=kart] .svc.grpt .pr{background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;opacity:1}
+[data-skin=kart] .svc.grpt{box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#tabs[data-skin=kart] .tab,#sideNav[data-skin=kart] .hbtn{background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--line)}
+#tabs[data-skin=kart] .tab{border-bottom:5px solid var(--c)}#sideNav[data-skin=kart] .hbtn{border-left:5px solid var(--c)}
+/* lent */
+[data-skin=lent] .svc:not(.addtile){background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--line);padding:12px 0 0;overflow:hidden;grid-template-rows:1fr auto auto;gap:0;align-content:stretch;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+[data-skin=lent] .svc .ic{align-self:center;padding-bottom:8px}
+[data-skin=lent] .svc .nm,[data-skin=lent] .svc .pr,[data-skin=lent] .svc .tier,[data-skin=lent] .svc.grpt .pr{background:var(--c);color:#fff;width:100%;border-radius:0;opacity:1}
+[data-skin=lent] .svc .nm{padding:7px 6px 0}[data-skin=lent] .svc .pr{padding:2px 4px 8px}[data-skin=lent] .svc .tier{padding:0 4px 4px}
+#tabs[data-skin=lent] .tab,#sideNav[data-skin=lent] .hbtn{background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--line)}
+#tabs[data-skin=lent] .tab{border-bottom:6px solid var(--c)}#sideNav[data-skin=lent] .hbtn{border-left:6px solid var(--c)}
+/* app */
+[data-skin=app] .svc:not(.addtile){background:transparent!important;color:var(--fg)!important;box-shadow:none;gap:8px}
+[data-skin=app] .svc .ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 4px 10px color-mix(in srgb,var(--c) 35%,transparent)}
+[data-skin=app] .svc .pr,[data-skin=app] .svc.grpt .pr{background:none;color:color-mix(in srgb,var(--c) 70%,var(--fg));padding:0}
+[data-skin=app] .svc:hover{background:color-mix(in srgb,var(--c) 8%,transparent)!important}
+/* parlaq */
+[data-skin=parlaq] .svc:not(.addtile){background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c))!important;color:#fff!important;box-shadow:0 3px 8px color-mix(in srgb,var(--c) 35%,transparent)}
+[data-skin=parlaq] .svc.grpt .pr{background:rgba(255,255,255,.22)}
+#tabs[data-skin=parlaq] .tab,#sideNav[data-skin=parlaq] .hbtn{background:var(--c)!important;color:#fff!important}
+/* suse */
+#grid[data-skin=suse],.skp[data-skin=suse]{background:linear-gradient(135deg,#0f766e,#2563eb 55%,#7c3aed);padding:12px;border-radius:16px}
+[data-skin=suse] .svc:not(.addtile){background:rgba(255,255,255,.17)!important;color:#fff!important;border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+[data-skin=suse] .svc .pr,[data-skin=suse] .svc.grpt .pr{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px}
+#grid[data-skin=suse] .empty-grp{color:#fff}
+#tabs[data-skin=suse] .tab{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))!important;color:#fff!important}
+/* xett */
+[data-skin=xett] .svc:not(.addtile){background:var(--panel)!important;color:color-mix(in srgb,var(--c) 70%,var(--fg))!important;border:2px solid color-mix(in srgb,var(--c) 55%,var(--panel));box-shadow:none}
+[data-skin=xett] .svc .pr{color:var(--fg)}[data-skin=xett] .svc.grpt .pr{background:none}
+#tabs[data-skin=xett] .tab,#sideNav[data-skin=xett] .hbtn{background:var(--panel)!important;color:color-mix(in srgb,var(--c) 70%,var(--fg))!important;border:2px solid color-mix(in srgb,var(--c) 55%,var(--panel))}
 </style>
 <script>/* v0.73.0: ☀️/🌙 mövzu — açılmamışdan qabaq tətbiq olunur ki, ekran yanıb-sönməsin */try{const t=localStorage.getItem("kassa.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -749,7 +788,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.25.0";
+const APP_VERSION="1.26.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1870,7 +1909,7 @@ const pinOk=p=>/^\d{4,6}$/.test(p);
 const openAdmin=()=>S.users.find(u=>u.role==="admin"&&!u.pin);
 function syncWorkers(){S.workers=S.users.map(u=>u.name)}
 const repTabs=()=>RT_REP.filter(([k])=>can(TAB_PERM[k]));
-const setTabs=()=>RT_SET.filter(([k])=>k==="users"||k==="supp"||k==="phone"||k==="cloud"?isAdmin()&&(k!=="phone"||REMOTE||typeof window.erpPhoneInfo==="function")&&(k!=="cloud"||(!REMOTE&&(NATIVE||PHONE_CLOUD))):can(TAB_PERM[k]));
+const setTabs=()=>RT_SET.filter(([k])=>k==="tema"?isAdmin():k==="users"||k==="supp"||k==="phone"||k==="cloud"?isAdmin()&&(k!=="phone"||REMOTE||typeof window.erpPhoneInfo==="function")&&(k!=="cloud"||(!REMOTE&&(NATIVE||PHONE_CLOUD))):can(TAB_PERM[k]));
 function applyPerms(){
   const show=(id,on)=>{const el=$(id);if(el)el.hidden=!on};
   show("btnZay",can("zay"));show("btnRep",repAny());show("btnExp",can("exp"));show("btnEdit",false); // v0.37.0: Düzəliş Ayarların içindədir
@@ -3371,7 +3410,7 @@ const RT_REP=[["kassa","📊 Ümumi Satış"],["artiq","🪙 Artıq ödəmə"],[
 // 📦 Anbar (v0.38.0: Hesabatdan və Ayarlardan ayrıca düyməyə köçdü)
 const RT_STOCK=[["anbar","Qalıq / Sayım"],["mat","Materiallar"],["low","⚠ Az qalanlar"]];
 const stockTabs=()=>RT_STOCK.filter(([k])=>can(k==="mat"?"stockMat":"stock"));
-const RT_SET=[["bolme","Bölmələr"],["admin","Düymələr / Xidmətlər"],["users","👥 Kassirlər"],["supp","🚚 Tədarükçülər"],["phone","📱 Telefon"],["cloud","☁️ Bulud"],["backup","💾 Ehtiyat nüsxə"]];
+const RT_SET=[["bolme","Bölmələr"],["admin","Düymələr / Xidmətlər"],["users","👥 Kassirlər"],["supp","🚚 Tədarükçülər"],["phone","📱 Telefon"],["cloud","☁️ Bulud"],["backup","💾 Ehtiyat nüsxə"],["tema","🎨 Tema"]];
 // v1.5.0 (sahibinin istəyi): Hesabatda hər bölmə (başlıq + cədvəl/izah) bağlı gəlir, yanında ▸ — basanda açılır. Rəqəm qutuları (KPI) həmişə görünür.
 // Açıq bölmələr yadda qalır (localStorage "kassa.repOpen", tab + sıra). Avtomatlaşdırılmış sınaqda (navigator.webdriver) hamısı açıq.
 let repOpen=new Set();try{repOpen=new Set(JSON.parse(localStorage.getItem("kassa.repOpen")||"[]"))}catch(e){}
@@ -3646,6 +3685,7 @@ function renderRep(){
   if(rtab==="admin") h=renderAdmin();
   if(rtab==="mat") h=renderMatAdmin();
   if(rtab==="backup") h=renderBackup();
+  if(rtab==="tema") h=renderSkins();
   if(rtab==="users") h=renderUsers();
   if(rtab==="supp"){stab="list";h=suppListHtml()}
   if(rtab==="cloud") h=renderCloud();
@@ -3901,6 +3941,7 @@ document.addEventListener("click",e=>{
   const a=t.dataset.act;
   if(!["idel","mdel","reset","cdel","qdel","qcdel","ldel","cdelall","cmove","udel","cloff","cltake"].includes(a))delArm=null;
   if(a==="editdone"){setEdit(false);return}
+  else if(a==="skin"){if(!isAdmin())return;setSkin(t.dataset.k);renderRep();toast("🎨 Tema dəyişdi: "+(SKINS.find(x=>x[0]===t.dataset.k)||["",""])[1]);return}
   else if(a==="goedit"){if(!can("edit"))return;$("ovRep").hidden=true;draft=null;setEdit(true);return}
   else if(a==="banx"){$("banner").hidden=true;return}
   else if(a==="bancl"){$("banner").hidden=true;mode="set";rtab="cloud";$("ovRep").hidden=false}
@@ -4218,6 +4259,23 @@ function renderTheme(){const l=curTheme()==="light",b=$("btnTheme");b.textConten
 $("btnTheme").addEventListener("click",()=>{const t=curTheme()==="light"?"dark":"light";document.documentElement.dataset.theme=t;
   try{localStorage.setItem("kassa.theme",t)}catch(e){}renderTheme();if(typeof renderAll==="function")try{renderAll()}catch(e){}});
 renderTheme();
+// v1.26.0 (sahibinin istəyi): 🎨 Tema — düymələrin görünüşü (Ayarlar → 🎨 Tema, yalnız admin; hər kompüterdə ayrıca, localStorage "kassa.skin").
+// data-skin #grid, #tabs, #sideNav elementlərinə qoyulur (pəncərədəki nümunələr .skp[data-skin] ilə öz temasını göstərir, qarışmır).
+const SKINS=[["klassik","🎨 Klassik (pastel)","Hazırkı görünüş: açıq rəngli fon, rəngli yazı."],
+  ["kart","⚪ Ağ kart + rəngli dairə","Ağ kart, ikon rəngli dairədə, qiymət rəngli nişanda. Təmiz və müasir."],
+  ["lent","🎀 Rəngli lent","Ad və qiymət aşağıdakı rəngli lentdə — etiket kimi, uzaqdan yaxşı oxunur."],
+  ["app","📱 Tətbiq ikonları","Telefondakı tətbiqlər kimi: rəngli yumru ikon, altında ad."],
+  ["parlaq","🌈 Parlaq","Dolğun rəngli düymələr, ağ yazı. Canlı və diqqət çəkən."],
+  ["suse","💎 Şüşə","Rəngli fon üzərində şəffaf şüşə düymələr. Ən dəbli görünüş."],
+  ["xett","▢ Çərçivəli (minimal)","Sadə fon, rəngli kənar xətt. Ən yüngül və sakit."]];
+function curSkin(){let k="klassik";try{k=localStorage.getItem("kassa.skin")||"klassik"}catch(e){}return SKINS.some(x=>x[0]===k)?k:"klassik"}
+function applySkin(){const k=curSkin();["grid","tabs","sideNav"].forEach(id=>{const el=$(id);if(el)el.setAttribute("data-skin",k)})}
+function setSkin(k){try{localStorage.setItem("kassa.skin",k)}catch(e){}applySkin()}
+function renderSkins(){const cur=curSkin(),demo=[["📷","#0f766e","Fotosessiya","📂 4 düymə",1],["🪪","#2563eb","Sənəd Şəkli","3.00 ₼"],["☕","#be123c","Fincan Sadə","8.00 ₼"]];
+  return `<p class="sub">Satış ekranındakı düymələrin, bölmələrin və sol menyunun görünüşünü seçin. Məlumata heç nə olmur — yalnız görünüş dəyişir. Seçim <b>bu kompüterdə</b> yadda qalır (hər kompüterdə ayrıca seçmək olar). Ağ və qara rejimdə işləyir.</p>
+  <div class="skins">${SKINS.map(([k,n,d])=>`<div class="skcard${k===cur?" on":""}"><div class="skh"><b>${n}</b>${k===cur?'<span class="pill ok">✓ Seçilib</span>':`<button class="btn sm" data-act="skin" data-k="${k}">Seç</button>`}</div>
+    <div class="sub">${d}</div><div class="skp grid" data-skin="${k}">${demo.map(([ic,c,nm,pr,g])=>`<span class="svc${g?" grpt":""}" style="--c:${c}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="pr">${pr}</span></span>`).join("")}</div></div>`).join("")}</div>`}
+applySkin();
 if(CAN_UPD){renderUpd();setTimeout(checkUpd,4000);setInterval(checkUpd,3*3600*1000)}
 $("keyGo").addEventListener("click",tryKey);
 $("mobGo").addEventListener("click",()=>document.querySelector(".order").scrollIntoView({behavior:"smooth",block:"end"}));
