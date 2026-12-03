@@ -307,6 +307,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.28.0 (sahibinin istəyi, `S.mig.dtfAlbom`):** Poliqrafiya → 🖨️ **DTF** `pq_dtf` (`free:1`, qiymət satanda, qeyd istəyə görə; maya yoxdur → tam xalis gəlir);
   Çərçivə və Satış → 📔 **Albom 10x15 — 6 ₼** `cer_albom1015`; anbarda adında "albom" + 10x15 olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
 - **v1.29.0 (sahibinin istəyi, `S.mig.hedefQutu`):** Çərçivə və Satış → 🎁 **Hədəf qutusu — 4 ₼** `cer_hedef`; anbarda adında "hədəf" + "qutu" olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
+- **v1.30.0 (sahibinin istəyi):** 🧾 Satış Tarixçəsində cəm qutuları (satış sayı, Cəmi, Nağd, Kart, Nisyə) və "📅 Günlər üzrə" cədvəli **yalnız admin**-ə görünür (`isAdmin()`); kassir yalnız satışların siyahısını görür.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

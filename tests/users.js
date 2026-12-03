@@ -568,6 +568,12 @@ let n = 0;
     const res = [!!a && a.tiers[0][1] === 4 && a.cat === 'cerceve', !!a && a.recipe.some(([m]) => m === 'mHed')];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.hedefQutu = 1; else delete S.mig.hedefQutu; return res; });
   ok(r.every(Boolean), 'v1.29.0: Hədəf qutusu 4 ₼ ' + JSON.stringify(r));}
+  // v1.30.0: Satış tarixçəsində cəm qutuları yalnız admin
+  {const r = await p.evaluate(() => { const bMe = me;
+    me = { id: 'kT', name: 'Test kassir', role: 'kassir', perms: { hist: 1 } }; openHist(); hFrom = hTo = ''; renderHist();
+    const k1 = !$('hBody').querySelector('.kpis'); me = bMe; renderHist(); const k2 = !!$('hBody').querySelector('.kpis');
+    document.querySelectorAll('.ov').forEach(o => o.hidden = true); return [k1, k2]; });
+  ok(r.every(Boolean), 'v1.30.0: tarixçə cəmləri kassirdə gizli, admində görünür ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

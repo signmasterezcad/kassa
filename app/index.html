@@ -788,7 +788,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.29.0";
+const APP_VERSION="1.30.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -2675,13 +2675,13 @@ function renderHist(){
   // bir neçə gün seçiləndə: günlər üzrə cəmlər
   const days={};list.forEach(s=>{const k=dayKey(s.ts),d=days[k]||(days[k]={n:0,c:0,k:0,b:0,t:0});d.n++;d.t+=s.total;d.c+=payPart(s,"nağd");d.k+=payPart(s,"kart");d.b+=payPart(s,"borc")});
   const dk=Object.keys(days).sort().reverse();
-  $("hBody").innerHTML=(hm?`<p class="sub">📅 Siz son ${HIST_DAYS} günün satışlarını görə bilərsiniz (${fd(hm)}-dən).</p>`:"")+`<div class="kpis">
+  $("hBody").innerHTML=(hm?`<p class="sub">📅 Siz son ${HIST_DAYS} günün satışlarını görə bilərsiniz (${fd(hm)}-dən).</p>`:"")+`${isAdmin()?`<div class="kpis">
       <div class="kpi"><span>${esc(title)} · satış sayı</span><b>${list.length}</b></div>
       <div class="kpi"><span>Cəmi</span><b>${m2(sum(()=>1))} ₼</b></div>
       <div class="kpi"><span>💵 Nağd</span><b style="color:var(--ok)">${m2(list.reduce((a,s)=>a+payPart(s,"nağd"),0))} ₼</b></div>
       <div class="kpi"><span>💳 Kart</span><b style="color:var(--accent)">${m2(list.reduce((a,s)=>a+payPart(s,"kart"),0))} ₼</b></div>
-      <div class="kpi"><span>📝 Nisyə</span><b style="color:var(--warn)">${m2(sum(s=>s.pay==="borc"))} ₼</b></div></div>
-    ${dk.length>1?`<details open><summary><b>📅 Günlər üzrə (${dk.length} gün)</b></summary><div class="tw"><table><tr><th>Gün</th><th class="n">Satış</th><th class="n">💵 Nağd</th><th class="n">💳 Kart</th><th class="n">📝 Nisyə</th><th class="n">Cəmi</th></tr>
+      <div class="kpi"><span>📝 Nisyə</span><b style="color:var(--warn)">${m2(sum(s=>s.pay==="borc"))} ₼</b></div></div>`:""}
+    ${dk.length>1&&isAdmin()?`<details open><summary><b>📅 Günlər üzrə (${dk.length} gün)</b></summary><div class="tw"><table><tr><th>Gün</th><th class="n">Satış</th><th class="n">💵 Nağd</th><th class="n">💳 Kart</th><th class="n">📝 Nisyə</th><th class="n">Cəmi</th></tr>
       ${dk.map(k=>{const d=days[k];return `<tr><td><button class="link" data-hd="${k}">${fd(k)}</button></td><td class="n">${d.n}</td><td class="n">${m2(d.c)}</td><td class="n">${m2(d.k)}</td><td class="n">${m2(d.b)}</td><td class="n"><b>${m2(d.t)} ₼</b></td></tr>`}).join("")}</table></div></details>`:""}
     ${list.length?`<div class="tw"><table class="hist"><tr><th>Tarix</th><th>Saat</th><th>Ödəniş</th><th>Nə satılıb</th><th>İşçi</th><th class="n">Məbləğ</th><th></th></tr>
     ${list.slice(0,500).map(s=>{const k=saleKey(s);return `<tr class="${hDel===k?"confirm":""}">
