@@ -560,6 +560,14 @@ let n = 0;
     const res = [!!d && d.free === 1 && d.cat === 'poli', !!a && a.tiers[0][1] === 6 && a.cat === 'cerceve', !!a && a.recipe.some(([m]) => m === 'mAlb')];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.dtfAlbom = 1; else delete S.mig.dtfAlbom; return res; });
   ok(r.every(Boolean), 'v1.28.0: DTF (qiymət satanda) + Albom 10x15 6 ₼ ' + JSON.stringify(r));}
+  // v1.29.0: Hədəf qutusu 4 ₼
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bC = JSON.stringify(S.cats), bMig = !!S.mig.hedefQutu; delete S.mig.hedefQutu;
+    if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' });
+    S.items = S.items.filter(i => i.id !== 'cer_hedef'); S.materials.push({ id: 'mHed', name: 'Hədəf qutusu', unit: 'ədəd', stock: 5, cost: 2, min: 0 }); upgrade();
+    const a = S.items.find(i => i.id === 'cer_hedef');
+    const res = [!!a && a.tiers[0][1] === 4 && a.cat === 'cerceve', !!a && a.recipe.some(([m]) => m === 'mHed')];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.hedefQutu = 1; else delete S.mig.hedefQutu; return res; });
+  ok(r.every(Boolean), 'v1.29.0: Hədəf qutusu 4 ₼ ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();
