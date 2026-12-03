@@ -788,7 +788,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.30.0";
+const APP_VERSION="1.31.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -2043,8 +2043,11 @@ function sendTransfer(mid,q,to,amt){const m=mat(mid);q=Math.round((+q||0)*1e6)/1
   S.purchases.push({id:newId("p"),ts:Date.now(),supplier:`🔁 ${shopNm(to)} şöbəsinə göndərildi`,pay:"xfer",xfer:tid,worker:curName(),total:-tc,
     lines:[{mat:m.id,name:m.name,unit:m.unit||"ədəd",qty:-q,total:-tc}]});
   save();toast(`🔁 ${fmtN(q)} ${m.unit||"ədəd"} ${m.name} → ${shopNm(to)} göndərildi. Orada "Qəbul et" basılanda anbara düşəcək.`);return true}
+const xfMat=t=>S.materials.find(x=>norm(x.name).trim()===norm(t.name).trim()),xfUnitBad=t=>{const m=xfMat(t);return m&&(m.unit||"ədəd")!==(t.unit||"ədəd")?m.unit||"ədəd":""};
 function acceptTransfer(id){const t=(S.transfers||[]).find(x=>x.id===id);if(!t||t.done||t.to!==curShop())return;
-  let m=S.materials.find(x=>norm(x.name).trim()===norm(t.name).trim());
+  // v1.31.0 (audit): iki şöbədə vahid fərqlidirsə (məs. vərəq / paçka) say anbarı pozardı — əvvəl vahidi eyniləşdirmək lazımdır
+  const bu=xfUnitBad(t);if(bu){toast(`⚠ "${t.name}" göndərilib ${t.unit||"ədəd"} ilə, bu şöbədə isə vahidi "${bu}"-dir. Əvvəl 📦 Anbar → Materiallar-da vahidi/adı düzəldin (və ya admin malı ayrı adla qəbul etsin)`);return}
+  let m=xfMat(t);
   if(!m){m={id:newId("m"),name:t.name,unit:t.unit||"ədəd",cost:+t.cost||0,stock:0,min:0};S.materials.push(m)}
   const st=Math.max(0,+m.stock||0),q=+t.q||0;if(st+q>0)m.cost=(st*(+m.cost||0)+q*(+t.cost||0))/(st+q);
   m.stock=Math.round(((+m.stock||0)+q)*1e6)/1e6;t.done={ts:Date.now(),by:curName()};
@@ -2056,7 +2059,7 @@ function acceptTransfer(id){const t=(S.transfers||[]).find(x=>x.id===id);if(!t||
 function xfHist(){const L=(S.transfers||[]).filter(t=>t.from===curShop()||t.to===curShop()).sort((a,b)=>b.ts-a.ts).slice(0,50);if(!L.length)return"";
   return `<h4>🔁 Şöbələrarası göndərmələr</h4><div class="tw"><table><tr><th>Tarix</th><th>Haradan → Haraya</th><th>Mal</th><th class="n">Say</th><th>Vəziyyət</th></tr>${L.map(t=>`<tr><td>${fmtDate(t.ts)}</td><td>${esc(shopNm(t.from))} → ${esc(shopNm(t.to))}</td><td>${esc(t.name)}</td><td class="n">${fmtN(t.q)} ${esc(t.unit||"")}</td><td>${t.done?`<span class="pill ok">✓ qəbul edilib</span>`:t.to===curShop()?`<button class="btn sm" data-xfok="${t.id}">✓ Qəbul et</button>`:`<span class="pill warn">yoldadır</span>`}</td></tr>`).join("")}</table></div>`}
 function renderXfBar(){const b=$("xfBar");if(!b)return;const L=me?xfIncoming():[];b.hidden=!L.length;if(!L.length)return;
-  b.innerHTML=L.map(t=>`<div class="xr">🔁 <span><b>${esc(shopNm(t.from))}</b> şöbəsindən mal gəlib: <b>${fmtN(t.q)} ${esc(t.unit||"ədəd")} ${esc(t.name)}</b> <span class="sub">(${fmtDate(t.ts)}, ${esc(t.by||"")})</span></span><button class="btn sm" data-xfok="${t.id}">✓ Qəbul et</button></div>`).join("")}
+  b.innerHTML=L.map(t=>`<div class="xr">🔁 <span><b>${esc(shopNm(t.from))}</b> şöbəsindən mal gəlib: <b>${fmtN(t.q)} ${esc(t.unit||"ədəd")} ${esc(t.name)}</b> <span class="sub">(${fmtDate(t.ts)}, ${esc(t.by||"")})</span>${xfUnitBad(t)?` <span class="pill warn">⚠ bu şöbədə vahid "${esc(xfUnitBad(t))}"</span>`:""}</span><button class="btn sm" data-xfok="${t.id}">✓ Qəbul et</button></div>`).join("")}
 function renderHeader(){renderXfBar();renderWheel();renderShop();renderKzBtn();
   if(me)$("userName").textContent=curName()+(isAdmin()?" (admin)":"");
   renderSuppBadge();renderCustBadge();renderCloudBadge();
@@ -2389,9 +2392,10 @@ function finishSale(){
     if(o.mat)L.mat=o.mat;
     if(o.note){L.plain=it.name;L.note=o.note}
     if(o.area){L.base=it.name;L.m2=o.area*o.q;if(o.w){L.w=o.w;L.h=o.h}}
-    if(o.from){L.from=o.from;L.fromName=suppName(o.from)||"";const si=srcFind(it,o.from)?.si;L.scost=(si?.price||0)*(o.area?o.area*o.q:o.q)}return L});
+    if(o.from){L.from=o.from;L.fromName=suppName(o.from)||"";const si=srcFind(it,o.from)?.si;L.scost=(si?.price||0)*(o.area?o.area*o.q:o.q)}
+    else{const u=lineRecipe(o).filter(([m])=>mat(m));if(u.length)L.u=u.map(([m,q])=>[m,q])}return L});
   const short=[],used={};
-  order.filter(o=>o.ret&&!o.ret.from&&item(o.id)).forEach(o=>lineRecipe(o).forEach(([m,q])=>{const M=mat(m);if(!M)return;M.stock+=q*o.q;used[m]=(used[m]||0)-q*o.q}));
+  order.filter(o=>o.ret&&!o.ret.from&&(o.ret.u||item(o.id))).forEach(o=>(o.ret.u||lineRecipe(o)).forEach(([m,q])=>{const M=mat(m);if(!M)return;M.stock+=q*o.q;used[m]=(used[m]||0)-q*o.q}));
   order.filter(o=>o.ret).forEach(o=>{const os=S.sales.find(x=>x.id===o.ret.sale);if(os){os.returned=os.returned||{};os.returned[o.ret.li]=(os.returned[o.ret.li]||0)+o.q}});
   order.filter(o=>!o.from&&!o.ret).forEach(o=>lineRecipe(o).forEach(([m,q])=>{const M=mat(m);if(!M)return;M.stock-=q*o.q;used[m]=(used[m]||0)+q*o.q;if(M.stock<0)short.push(M.name)}));
   const sub=lines.reduce((a,l)=>a+l.sum,0),dsc=discAmt(sub);
@@ -2749,9 +2753,11 @@ function openRet(k){const s=S.sales.find(x=>saleKey(x)===k);if(!s||!canRet(s))re
 function retSum(){const s=S.sales.find(x=>x.id===retFor);if(!s)return 0;let t=0;
   document.querySelectorAll("[data-rq]").forEach(inp=>{const i=+inp.dataset.rq,n=Math.min(retAvail(s,i),Math.max(0,Math.round(num(inp.value))));t+=n*retUnit(s,s.lines[i])});
   $("retSum").innerHTML=t?`Müştəriyə qaytarılacaq: <b>${m2(t)} ₼</b>`:`<span class="sub">Qaytarılan sayı yazın.</span>`;return t}
+// v1.31.0 (audit): qaytarmada anbara satışda həqiqətən silinən material qayıdır (sonradan reseptə qoşulan material yox)
+const retU=(s,l)=>l.from?undefined:l.u?l.u:(s.used&&s.lines.filter(x=>!x.ret).length===1&&l.q>0)?Object.entries(s.used).filter(([,q])=>q>0).map(([m,q])=>[m,q/l.q]):undefined;
 function addRet(){const s=S.sales.find(x=>x.id===retFor);if(!s)return;let added=0;
   document.querySelectorAll("[data-rq]").forEach(inp=>{const i=+inp.dataset.rq,l=s.lines[i],n=Math.min(retAvail(s,i),Math.max(0,Math.round(num(inp.value))));if(!n)return;
-    const u=retUnit(s,l);order.push({uid:newId("o"),id:l.id,q:n,cp:-u,ret:{sale:s.id,li:i,name:l.name,plain:l.plain||l.base||l.name,cost1:(l.cost||0)/l.q,scost1:(l.scost||0)/l.q,m21:l.m2?l.m2/l.q:0,from:l.from,fromName:l.fromName,base:l.base,mat:l.mat}});added+=n});
+    const u=retUnit(s,l);order.push({uid:newId("o"),id:l.id,q:n,cp:-u,ret:{sale:s.id,li:i,name:l.name,plain:l.plain||l.base||l.name,cost1:(l.cost||0)/l.q,scost1:(l.scost||0)/l.q,m21:l.m2?l.m2/l.q:0,from:l.from,fromName:l.fromName,base:l.base,mat:l.mat,u:retU(s,l)}});added+=n});
   if(!added){toast("Qaytarılan sayı yazın");return}
   if(pay==="borc"){pay="nağd";ordCust=null}
   retFor=null;$("ovRet").hidden=true;$("ovHist").hidden=true;renderGrid();renderOrder();
@@ -2771,6 +2777,8 @@ async function deleteSale(k){
   if(!can("delSale"))return;
   const i=S.sales.findIndex(s=>saleKey(s)===k);if(i<0)return;
   {const s=S.sales[i];if(s.pay==="borc"&&s.cust&&custOwed(s.cust)-s.total<-0.004){toast("Bu borc üçün artıq pul alınıb. Əvvəlcə 🏢 Borclular-da ödənişi silin");hDel=null;renderHist();return}}
+  {const s=S.sales[i],bad=S.expenses.filter(x=>x.auto&&x.sale===s.id&&x.pay==="nisyə"&&x.supp&&suppOwed(x.supp)-x.amount<-0.004);
+    if(bad.length){toast(`Bu satışın ${suppName(bad[0].supp)||"tədarükçü"} borcu artıq ödənilib — silsəniz borc mənfi olar. Əvvəlcə 💳 Borclar → Bizim borclarımız-da həmin ödənişi silin və ya azaldın`);hDel=null;renderHist();return}}
   if(Object.keys(S.sales[i].returned||{}).length){toast("Bu satışdan mal qaytarılıb. Əvvəlcə qaytarma satışını silin");hDel=null;renderHist();return}
   if(NATIVE)await window.erpBackup(backupText(),"el").catch(()=>{});
   const s=S.sales[i];
@@ -4030,9 +4038,10 @@ document.addEventListener("click",e=>{
     upgrade();save();renderHeader();toast(`"${n}" əlavə olundu`);
   }
   else if(a==="mdel"){
-    const id=t.dataset.id,used=S.items.filter(i=>i.recipe.some(r=>r[0]===id));
-    if(used.length){toast("Əvvəlcə reseptlərdən çıxarın: "+used.map(i=>i.name).join(", "));return}
-    if(delArm!==id)delArm=id;else{S.materials=S.materials.filter(m=>m.id!==id);delArm=null;save();renderHeader();toast("Material silindi")}
+    // v1.31.0 (audit): avtomatik qoşulan mallar (A4, albom, konvert…) reseptdən çıxarılsa da hər açılışda geri qoşulurdu — silmək olmurdu. İndi silinəndə reseptlərdən də çıxır.
+    const id=t.dataset.id,used=S.items.filter(i=>(i.recipe||[]).some(r=>r[0]===id)),M=mat(id);
+    if(delArm!==id){delArm=id;toast(`"${M?.name||""}" silinsin?`+(used.length?` ${used.length} düymənin reseptindən də çıxacaq: ${used.map(i=>i.name).slice(0,6).join(", ")}${used.length>6?"…":""}.`:"")+(+M?.stock>0?` Anbarda ${fmtN(M.stock)} ${M.unit||"ədəd"} qalıq var — o da silinir.`:"")+` Təsdiq üçün yenə "Əminsiniz?" basın.`)}
+    else{used.forEach(i=>i.recipe=i.recipe.filter(r=>r[0]!==id));S.materials=S.materials.filter(m=>m.id!==id);delArm=null;save();renderHeader();toast("Material silindi"+(used.length?` (${used.length} reseptdən çıxarıldı)`:""))}
   }
   else if(a==="uadd"){if(!isAdmin())return;
     const n=$("nu_name").value.trim(),pin=$("nu_pin").value.trim();

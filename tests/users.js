@@ -574,6 +574,22 @@ let n = 0;
     const k1 = !$('hBody').querySelector('.kpis'); me = bMe; renderHist(); const k2 = !!$('hBody').querySelector('.kpis');
     document.querySelectorAll('.ov').forEach(o => o.hidden = true); return [k1, k2]; });
   ok(r.every(Boolean), 'v1.30.0: tarixçə cəmləri kassirdə gizli, admində görünür ' + JSON.stringify(r));}
+  // v1.31.0 audit: (1) qaytarma yalnız həqiqətən silinən materialı qaytarır (2) ödənilmiş auto borclu satış silinmir (3) vahid fərqli göndərmə qəbul olunmur (4) material reseptlə birlikdə silinir
+  {const r = await p.evaluate(async () => { const bk = JSON.stringify({ items: S.items, materials: S.materials, sales: S.sales, expenses: S.expenses, suppPays: S.suppPays, transfers: S.transfers || [] }), bKz = S.kzReq, bMe = me;
+    S.kzReq = false; const out = [];
+    S.materials.push({ id: 'mAu', name: 'Audit mal', unit: 'ədəd', stock: 10, cost: 1, min: 0 }); S.items.push({ id: 'iAu', name: 'Audit düymə', cat: S.cats[0].id, recipe: [], tiers: [[1, 5]], color: '#000' });
+    order = []; addItem('iAu', 1); pay = 'nağd'; finishSale(); const s1 = S.sales[S.sales.length - 1]; item('iAu').recipe.push(['mAu', 1]);
+    openRet(saleKey(s1)); document.querySelector('[data-rq]').value = 1; addRet(); finishSale(); out.push(mat('mAu').stock === 10);
+    order = []; addItem('iAu', 2); pay = 'nağd'; finishSale(); const s2 = S.sales[S.sales.length - 1]; out.push(mat('mAu').stock === 8 && JSON.stringify(s2.lines[0].u) === '[["mAu",1]]');
+    item('iAu').recipe = []; openRet(saleKey(s2)); document.querySelector('[data-rq]').value = 1; addRet(); finishSale(); out.push(mat('mAu').stock === 9);
+    const it = S.items.find(i => i.src && i.src.supp === 'sp1'); order = [{ id: it.id, q: 1, from: 'sp1' }]; pay = 'nağd'; finishSale(); const s3 = S.sales[S.sales.length - 1];
+    S.suppPays.push({ id: 'ppAu', supp: 'sp1', name: 'S', ts: Date.now(), amount: suppOwed('sp1'), by: 'nağd' }); await deleteSale(saleKey(s3)); out.push(S.sales.includes(s3) && suppOwed('sp1') > -0.004);
+    S.transfers = S.transfers || []; S.transfers.push({ id: 'trAu', ts: Date.now(), from: 'xx', to: curShop(), mat: 'z', name: 'Audit mal', unit: 'paçka', q: 1, cost: 1, by: 'X' }); acceptTransfer('trAu');
+    out.push(!S.transfers.find(t => t.id === 'trAu').done && mat('mAu').stock === 9);
+    item('iAu').recipe = [['mAu', 1]]; const b = document.createElement('button'); b.dataset.act = 'mdel'; b.dataset.id = 'mAu'; document.body.appendChild(b); delArm = null; b.click(); b.click(); b.remove();
+    out.push(!mat('mAu') && item('iAu').recipe.length === 0);
+    const B = JSON.parse(bk); Object.assign(S, B); S.kzReq = bKz; me = bMe; order = []; document.querySelectorAll('.ov').forEach(o => o.hidden = true); save(); return out; });
+  ok(r.every(Boolean), 'v1.31.0 audit: qaytarma anbarı, ödənilmiş borclu satış, vahid fərqi, material silmə ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

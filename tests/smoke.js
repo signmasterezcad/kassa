@@ -343,7 +343,8 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.click('[data-act=madd]');
   ok((await p.textContent('#chips')).includes('A3 80 qr'), 'material əlavə olundu');
   await p.click('[data-act=mdel][data-id=a4]');
-  ok(await p.isVisible('#toast') && (await p.textContent('#toast')).includes('reseptlərdən'), 'istifadədə olan material silinmir');
+  ok(await p.isVisible('#toast') && (await p.textContent('#toast')).includes('reseptindən də çıxacaq') && await p.evaluate(() => !!mat('a4')), 'istifadədə olan material: birinci klik xəbərdarlıq edir, silmir (v1.31.0)');
+  await p.evaluate(() => { delArm = null; });
 
   await p.click('[data-rt=low]');
   ok((await p.textContent('#rbody')).includes('Az qalanlar') || (await p.textContent('#rbody')).includes('kifayət'), 'Az qalanlar tabı açılır');

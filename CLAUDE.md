@@ -308,6 +308,11 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   Çərçivə və Satış → 📔 **Albom 10x15 — 6 ₼** `cer_albom1015`; anbarda adında "albom" + 10x15 olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
 - **v1.29.0 (sahibinin istəyi, `S.mig.hedefQutu`):** Çərçivə və Satış → 🎁 **Hədəf qutusu — 4 ₼** `cer_hedef`; anbarda adında "hədəf" + "qutu" olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
 - **v1.30.0 (sahibinin istəyi):** 🧾 Satış Tarixçəsində cəm qutuları (satış sayı, Cəmi, Nağd, Kart, Nisyə) və "📅 Günlər üzrə" cədvəli **yalnız admin**-ə görünür (`isAdmin()`); kassir yalnız satışların siyahısını görür.
+- **🔍 Audit 4 (v1.31.0, sahibinin istəyi "başdan ayağa audit")** — yoxlandı: sintaksis, təkrar funksiya/const/id, `$("id")`, TypeScript `--checkJs` (elan olunmamış ad yoxdur), Playwright ilə 14 icazə dəsti (xəta yoxdur),
+  v1.10.1-dən sonrakı bütün kod sətir-sətir, Go vet/test. Düzəldilən: (1) qaytarma anbara **indiki** reseptlə qaytarırdı — satışdan sonra düyməyə material qoşulubsa, heç vaxt silinməmiş mal anbara düşürdü →
+  satış sətrində `u` (həqiqətən silinən [mat, 1 ədədə]), qaytarmada `ret.u` (`retU`: `l.u`, köhnə bir sətirli satışda `sale.used`, yoxdursa resept); (2) Samirə (auto nisyə) borc ödənəndən sonra satış silinəndə borc mənfi olurdu →
+  `deleteSale` belə satışı silmir (əvvəl ödəniş silinməli); (3) şöbələrarası qəbulda iki şöbədə vahid fərqlidirsə (vərəq/paçka) say anbarı pozardı → `xfUnitBad`, qəbul olunmur, nişanda xəbərdarlıq;
+  (4) avtomatik qoşulan materialı (A4, albom, konvert…) silmək olmurdu (reseptdən çıxarılsa da hər açılışda geri qoşulurdu) → `mdel` iki klikdə materialı reseptlərdən də çıxarır (qalıq varsa xəbərdarlıq).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
