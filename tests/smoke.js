@@ -121,7 +121,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   // ÇAP bölməsi: 4 qrup düyməsi, içində düymələr
   ok((await p.textContent('#tabs')).includes('ÇAP'), 'bölmənin adı ÇAP');
   await p.click('[data-add=g_sert]'); await p.click('[data-grp=g_a3]');
-  ok((await p.locator('#grid [data-add] .nm').allTextContents()).join('|') === 'A3 sadə|A3 50% rəngli|A3 100% rəngli', 'A3 Sadə qrup oldu: A3 sadə, A3 50% rəngli, A3 100% rəngli');
+  ok((await p.locator('#grid [data-add] .nm').allTextContents()).join('|') === 'A3 sadə|A3 50% rəngli|A3 100% rəngli|A3 2 üzlü çap', 'A3 Sadə qrup oldu: A3 sadə, A3 50% rəngli, A3 100% rəngli, A3 2 üzlü çap');
   await p.click('[data-add=a3s_bw]'); await p.click('[data-add=a3s_50]'); await p.click('[data-add=a3s_100]'); await p.click('[data-back]');
   ok((await p.textContent('#total')).startsWith('3.20'), 'Sertifikat (1.00) + A3 0.50 + 0.70 + 1.00 = 3.20');
   await p.click('#btnClear');

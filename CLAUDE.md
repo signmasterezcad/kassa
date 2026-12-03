@@ -303,6 +303,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.26.0 (sahibinin istəyi: "Ayarlarda TEMA olsun, proqramın abu-havasını dəyişim"):** ⚙️ Ayarlar → **🎨 Tema** (`rtab="tema"`, yalnız admin, `renderSkins()`): `SKINS` — klassik (pastel, standart), kart (ağ kart + rəngli dairə),
   lent (rəngli lent), app (tətbiq ikonları), parlaq, suse (şüşə, #grid rəngli fon), xett (çərçivəli). Seçim **hər kompüterdə ayrıca** `localStorage["kassa.skin"]`; `applySkin()` `data-skin`-i `#grid`, `#tabs`, `#sideNav`-a qoyur
   (pəncərədəki nümunələr `.skp[data-skin]` — qlobal tema onlara qarışmır). CSS birinci `<style>` blokunun sonunda, ağ/qara rejim dəyişənləri ilə (`--panel`, `--fg`, `--line`). Əvvəlcə 18 nümunə şəkli göstərilmişdi.
+- **v1.27.0 (sahibinin istəyi):** A3 Sadə qrupuna (`g_a3`) **📑 A3 2 üzlü çap 0.80** `a3s_2t` (`S.mig.a3Iki`, A3 100% rəngli-dən sonra); resepti v1.14.0 qaydası ilə hər açılışda 1 vərəq A3.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
