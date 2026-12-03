@@ -552,6 +552,14 @@ let n = 0;
     const it = S.items.find(i => i.id === 'a3s_2t'), res = [!!it && it.parent === 'g_a3' && it.tiers[0][1] === 0.8, !!it && it.recipe.some(([m, q]) => mat(m) && /a3/i.test(mat(m).name) && q === 1)];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.a3Iki = 1; else delete S.mig.a3Iki; return res; });
   ok(r.every(Boolean), 'v1.27.0: A3 2 üzlü çap 0.80, 1 vərəq A3 ' + JSON.stringify(r));}
+  // v1.28.0: DTF (free) + Albom 10x15 6 ₼
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bC = JSON.stringify(S.cats), bMig = !!S.mig.dtfAlbom; delete S.mig.dtfAlbom;
+    if (!S.cats.some(c => c.id === 'poli')) S.cats.push({ id: 'poli', name: 'Poliqrafiya Xidmətləri' }); if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' });
+    S.items = S.items.filter(i => i.id !== 'pq_dtf' && i.id !== 'cer_albom1015'); S.materials.push({ id: 'mAlb', name: 'Albom 10x15 qırmızı', unit: 'ədəd', stock: 5, cost: 3, min: 0 }); upgrade();
+    const d = S.items.find(i => i.id === 'pq_dtf'), a = S.items.find(i => i.id === 'cer_albom1015');
+    const res = [!!d && d.free === 1 && d.cat === 'poli', !!a && a.tiers[0][1] === 6 && a.cat === 'cerceve', !!a && a.recipe.some(([m]) => m === 'mAlb')];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.dtfAlbom = 1; else delete S.mig.dtfAlbom; return res; });
+  ok(r.every(Boolean), 'v1.28.0: DTF (qiymət satanda) + Albom 10x15 6 ₼ ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();
