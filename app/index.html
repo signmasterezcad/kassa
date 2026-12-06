@@ -32,6 +32,8 @@ details.rsec[open]{padding-bottom:10px}
 .rrange .rrsep{align-self:center;font-weight:700;opacity:.75;margin-left:8px}
 /* v1.32.0: 📄 PDF — çap üçün ayrıca sahə, ekranda görünmür */
 #pdfArea{display:none}
+.hq{flex:1 1 260px;min-width:0;max-width:420px;font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)}
+.hist mark{background:color-mix(in srgb,var(--warn) 35%,transparent);color:inherit;border-radius:4px;padding:0 3px}
 .pdfhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
 .pdfhead h2{margin:0;font-size:18px}
 .pdfhead .meta{text-align:right;font-size:11px;color:#555}
@@ -602,6 +604,7 @@ h4{margin:6px 0 0;font-size:14px}
       <div class="frow">
         <span class="sub">Ödəniş:</span>
         <button class="tab sm" data-hp="all">Hamısı</button><button class="tab sm" data-hp="nağd">💵 Nağd</button><button class="tab sm" data-hp="kart">💳 Kart</button><button class="tab sm" data-hp="borc">📝 Nisyə</button>
+        <input type="search" id="hQ" class="hq" placeholder="🔍 Xidmət axtar: məs. 10x15, fincan, CV" autocomplete="off" aria-label="Satış tarixçəsində xidmət axtar">
         <span class="grow"></span><button class="btn sm" data-pdf="hist" title="Seçilmiş günün / tarix aralığının satışlarını PDF et">📄 PDF</button>
       </div>
       <div id="hBody"></div>
@@ -813,7 +816,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.32.0";
+const APP_VERSION="1.33.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -2680,13 +2683,13 @@ document.addEventListener("click",e=>{const t=e.target.closest("#btnKassa,#btnKa
 document.addEventListener("keydown",e=>{if($("ovKassa").hidden||e.key!=="Enter"||!["kz_cnt","kz_take","kz_note"].includes(e.target.id))return;e.preventDefault();kzSave(kzOpen()?"close":"open")});
 
 // ---------- Satış Tarixçəsi ----------
-let hFrom="",hTo="",hPay="all",hDel=null; // tarix aralığı (boş = həddsiz)
+let hFrom="",hTo="",hPay="all",hDel=null,hQ=""; // hQ — v1.33.0: xidmət axtarışı // tarix aralığı (boş = həddsiz)
 const pad=n=>String(n).padStart(2,"0");
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const fmtDate=ts=>{const d=new Date(ts);return pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear()};
 const fmtTime=ts=>{const d=new Date(ts);return pad(d.getHours())+":"+pad(d.getMinutes())};
 const saleKey=s=>s.id||("t"+s.ts);
-function openHist(p){hFrom=hTo=dayKey(Date.now());hPay=p||"all";hDel=null;renderHist();$("ovHist").hidden=false}
+function openHist(p){hFrom=hTo=dayKey(Date.now());hPay=p||"all";hDel=null;hQ="";$("hQ").value="";renderHist();$("ovHist").hidden=false}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-epay]");if(!t)return;if(can("hist"))openHist(t.dataset.epay)});
 // v1.21.0 (sahibinin istəyi): histAll icazəsi olmayan kassir yalnız son HIST_DAYS günü görür (v1.22.1: 7 → 3 — bu gün + əvvəlki 2 gün)
 const HIST_DAYS=3,histMin=()=>can("histAll")?"":dayKey(Date.now()-(HIST_DAYS-1)*864e5);
@@ -2697,14 +2700,22 @@ function renderHist(){
   $("hFrom").value=hFrom;$("hTo").value=hTo;$("hDay").value=hFrom&&hFrom===hTo?hFrom:"";
   document.querySelectorAll("[data-hp]").forEach(b=>b.classList.toggle("on",b.dataset.hp===hPay));
   const inRange=ts=>{const k=dayKey(ts);return(!hFrom||k>=hFrom)&&(!hTo||k<=hTo)};
-  const list=S.sales.filter(s=>inRange(s.ts)&&(hPay==="all"||s.pay===hPay||(s.split&&+s.split[hPay]>0))).sort((a,b)=>b.ts-a.ts);
+  // v1.33.0 (sahibinin istəyi): 🔍 xidmət axtarışı — seçilmiş dövrdə; ə/ş/ç… hərfsiz də yazmaq olar (norm)
+  const qw=norm(hQ).split(" ").filter(Boolean),lHit=l=>qw.length&&qw.every(w=>norm([l.name,l.plain,l.base,l.note].filter(Boolean).join(" ")).includes(w));
+  const sHit=s=>!qw.length||s.lines.some(lHit)||qw.every(w=>norm([s.worker,s.custName,s.discReason,...s.lines.map(l=>l.name)].filter(Boolean).join(" ")).includes(w));
+  const list=S.sales.filter(s=>inRange(s.ts)&&(hPay==="all"||s.pay===hPay||(s.split&&+s.split[hPay]>0))&&sHit(s)).sort((a,b)=>b.ts-a.ts);
+  const qAgg={};if(qw.length)list.forEach(s=>s.lines.filter(lHit).forEach(l=>{const k=l.base?l.base+" (m²)":(l.plain||l.name),a=qAgg[k]||(qAgg[k]={q:0,sum:0});a.q+=l.base?+(l.m2||0):l.q;a.sum+=l.sum}));
+  const qRows=Object.entries(qAgg).sort((a,b)=>b[1].sum-a[1].sum);
   const sum=f=>list.filter(f).reduce((a,s)=>a+s.total,0);
   const fd=k=>fmtDate(new Date(k+"T12:00").getTime());
   const title=!hFrom&&!hTo?"Bütün günlər":hFrom===hTo?fd(hFrom):`${hFrom?fd(hFrom):"əvvəldən"} – ${hTo?fd(hTo):"bu günədək"}`;
   // bir neçə gün seçiləndə: günlər üzrə cəmlər
   const days={};list.forEach(s=>{const k=dayKey(s.ts),d=days[k]||(days[k]={n:0,c:0,k:0,b:0,t:0});d.n++;d.t+=s.total;d.c+=payPart(s,"nağd");d.k+=payPart(s,"kart");d.b+=payPart(s,"borc")});
   const dk=Object.keys(days).sort().reverse();
-  $("hBody").innerHTML=(hm?`<p class="sub">📅 Siz son ${HIST_DAYS} günün satışlarını görə bilərsiniz (${fd(hm)}-dən).</p>`:"")+`${isAdmin()?`<div class="kpis">
+  const qBox=qw.length?`<div class="sform"><div class="frow"><h4 style="margin:0">🔍 “${esc(hQ.trim())}” · ${esc(title)}</h4><span class="grow"></span><span class="pill ${list.length?"ok":"warn"}">${list.length} satış tapıldı</span></div>
+    ${qRows.length?`<div class="tw"><table><tr><th>Xidmət</th><th class="n">Say</th>${isAdmin()?'<th class="n">Məbləğ</th>':""}</tr>${qRows.map(([n,a])=>`<tr><td>${esc(n)}</td><td class="n">${fmtN(a.q)}</td>${isAdmin()?`<td class="n"><b>${m2(a.sum)} ₼</b></td>`:""}</tr>`).join("")}
+      ${qRows.length>1?`<tr><td><b>Cəmi</b></td><td class="n"><b>${fmtN(qRows.reduce((x,[,a])=>x+a.q,0))}</b></td>${isAdmin()?`<td class="n"><b>${m2(qRows.reduce((x,[,a])=>x+a.sum,0))} ₼</b></td>`:""}</tr>`:""}</table></div>${isAdmin()?'<p class="sub">Məbləğ — xidmətin sətir qiyməti (satışa endirim edilibsə, endirimsiz).</p>':""}`:""}</div>`:"";
+  $("hBody").innerHTML=qBox+(hm?`<p class="sub">📅 Siz son ${HIST_DAYS} günün satışlarını görə bilərsiniz (${fd(hm)}-dən).</p>`:"")+`${isAdmin()?`<div class="kpis">
       <div class="kpi"><span>${esc(title)} · satış sayı</span><b>${list.length}</b></div>
       <div class="kpi"><span>Cəmi</span><b>${m2(sum(()=>1))} ₼</b></div>
       <div class="kpi"><span>💵 Nağd</span><b style="color:var(--ok)">${m2(list.reduce((a,s)=>a+payPart(s,"nağd"),0))} ₼</b></div>
@@ -2716,12 +2727,12 @@ function renderHist(){
     ${list.slice(0,500).map(s=>{const k=saleKey(s);return `<tr class="${hDel===k?"confirm":""}">
       <td><b>${fmtDate(s.ts)}</b></td><td><b>${fmtTime(s.ts)}</b></td>
       <td>${salePill(s)}</td>
-      <td class="wrap">${s.lines.map(l=>`${esc(l.name)} <span class="sub">×${l.q}</span>`).join(", ")||'<span class="sub">—</span>'}${s.disc?`<div class="sub">🏷️ Endirim −${m2(s.disc)} ₼${s.discPct?` (${fmtN(s.discPct)}%)`:""}: ${esc(s.discReason||"")}</div>`:""}${Object.keys(s.returned||{}).length?`<div class="sub">↩️ Qaytarılıb: ${Object.entries(s.returned).map(([i,n])=>`${esc(s.lines[i]?.name||"")} ×${n}`).join(", ")}</div>`:""}${(s.payEdits||[]).map(x=>`<div class="sub">✏️ Ödəniş dəyişdirilib: ${payName(x.from)} → ${payName(x.to)} (${esc(x.by||"")}, ${fmtDate(x.ts)} ${fmtTime(x.ts)})</div>`).join("")}</td>
+      <td class="wrap">${s.lines.map(l=>lHit(l)?`<mark>${esc(l.name)} <span class="sub">×${l.q}</span></mark>`:`${esc(l.name)} <span class="sub">×${l.q}</span>`).join(", ")||'<span class="sub">—</span>'}${s.disc?`<div class="sub">🏷️ Endirim −${m2(s.disc)} ₼${s.discPct?` (${fmtN(s.discPct)}%)`:""}: ${esc(s.discReason||"")}</div>`:""}${Object.keys(s.returned||{}).length?`<div class="sub">↩️ Qaytarılıb: ${Object.entries(s.returned).map(([i,n])=>`${esc(s.lines[i]?.name||"")} ×${n}`).join(", ")}</div>`:""}${(s.payEdits||[]).map(x=>`<div class="sub">✏️ Ödəniş dəyişdirilib: ${payName(x.from)} → ${payName(x.to)} (${esc(x.by||"")}, ${fmtDate(x.ts)} ${fmtTime(x.ts)})</div>`).join("")}</td>
       <td>${esc(s.worker||"")}</td><td class="n"><b>${m2(s.total)} ₼</b></td>
       <td class="acts">${hPayEd===k&&can("payEdit")?`<button class="btn sm" data-h="payok" data-k="${k}">Bəli, ${s.pay==="nağd"?"💳 Kart":"💵 Nağd"} et</button> <button class="btn ghost sm" data-h="delx">Ləğv</button>`:hDel===k&&can("delSale")?`<button class="btn red sm" data-h="del" data-k="${k}">Bəli, sil</button> <button class="btn ghost sm" data-h="delx">Ləğv</button>`
         :`${canRet(s)?`<button class="btn ghost sm" data-h="ret" data-k="${k}" title="Müştəri malı qaytarır və ya başqası ilə dəyişir">↩️ Qaytar / Əvəzlə</button> `:""}${s.pay!=="borc"&&!s.split&&can("payEdit")?`<button class="btn ghost sm" data-h="payask" data-k="${k}" title="Kassir səhv ödəniş növü seçibsə">✏️ ${s.pay==="nağd"?"Karta":"Nağda"} dəyiş</button> `:""}${can("delSale")?`<button class="btn ghost sm del" data-h="ask" data-k="${k}">Sil</button>`:""}`}</td></tr>`}).join("")}</table></div>
     ${list.length>500?`<p class="sub">Son 500 satış göstərilir (cəmlər hamısı üzrədir). Tarix aralığını daraldın.</p>`:""}`
-    :`<p class="sub empty-grp">${title}: satış yoxdur${hPay!=="all"?" (seçilmiş ödəniş növü ilə)":""}.</p>`}`;
+    :`<p class="sub empty-grp">${title}: ${qw.length?`“${esc(hQ.trim())}” üzrə satış tapılmadı. Başqa söz yazın və ya tarix aralığını genişləndirin`:"satış yoxdur"}${hPay!=="all"?" (seçilmiş ödəniş növü ilə)":""}.</p>`}`;
 }
 // v0.65.0: satışın ödəniş növünü düzəltmək (nağd ⇄ kart; nisyə satışda yox — borca toxunur). İcazə delSale (admin).
 let hPayEd=null;
@@ -4191,7 +4202,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-pdf]");if(!t)return;
   if(t.dataset.pdf==="hist"){
     const pn={all:"Hamısı","nağd":"Nağd",kart:"Kart",borc:"Nisyə"}[hPay]||"",pf={"nağd":"-nagd",kart:"-kart",borc:"-nisye"}[hPay]||"";
-    makePdf("Satış tarixçəsi",`${pdfRange(hFrom,hTo)} · Ödəniş: ${pn}`,$("hBody"),`Satis-tarixcesi-${pdfRangeFile(hFrom,hTo)}${pf}`);
+    makePdf("Satış tarixçəsi",`${pdfRange(hFrom,hTo)} · Ödəniş: ${pn}${hQ.trim()?` · Axtarış: “${hQ.trim()}”`:""}`,$("hBody"),`Satis-tarixcesi-${pdfRangeFile(hFrom,hTo)}${pf}`);
   }else{
     const SUBT={"nağd":"Nağd satış","kart":"Kart satış","borc":"Nisyə satış","kassapul":"Kassadakı pul"};
     const tl=kSub?(SUBT[kSub]||((RT_REP.find(([k])=>k===kSub)||[,""])[1]).replace(/^\S+\s/,"")):"Hesabat (Ümumi Satış)";
@@ -4287,6 +4298,8 @@ document.querySelectorAll(".ov").forEach(ov=>{
   mh.addEventListener("dblclick",e=>{if(!e.target.closest("button,input,select"))toggleMax(ov)});
   applyMax(ov);
 });
+$("hQ").addEventListener("input",e=>{hQ=e.target.value;hDel=null;renderHist()});
+$("hQ").addEventListener("keydown",e=>{if(e.key==="Escape"&&hQ){e.preventDefault();e.stopPropagation();hQ="";e.target.value="";renderHist()}});
 $("hFrom").addEventListener("change",e=>{hFrom=e.target.value;hDel=null;renderHist()});
 $("hTo").addEventListener("change",e=>{hTo=e.target.value;hDel=null;renderHist()});
 $("hDay").addEventListener("change",e=>{if(!e.target.value)return;hFrom=hTo=e.target.value;hDel=null;renderHist()});

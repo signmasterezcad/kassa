@@ -513,6 +513,9 @@ Mövcud məlumatı dəyişmək lazımdırsa, `upgrade()`-də birdəfəlik köç�
   `makePdf()` ekrandakı `#hBody` / `#rbody`-nin təmiz surətini (`pdfClone`: xanalar → mətn, düymələr silinir, `.kpi` düymələri qutu olur, `details` açılır, `.rrange`/`.kback` çıxır)
   `#pdfArea`-ya qoyur və `window.print()` çağırır; `@media print`-də yalnız `#pdfArea` görünür (ağ fon). Fayl adı `document.title`-dan (məs. `Satis-tarixcesi-2026-12-06`).
   Kitabxana yoxdur — "PDF kimi saxla" çap pəncərəsindən seçilir.
+- **🔍 Satış Tarixçəsində xidmət axtarışı** (v1.33.0, sahibinin istəyi): ödəniş sətrində `#hQ` (`hQ`, `openHist` təmizləyir, Esc silir). Seçilmiş dövrdə + ödəniş süzgəci ilə;
+  `norm` ilə (ə/ş… hərfsiz), bütün sözlər sətir adında/`plain`/`base`/`note`-da (və ya işçi, müəssisə, endirim səbəbində) olmalıdır. Uyğun sətirlər `<mark>`; yuxarıda "🔍 … N satış tapıldı" + xidmət üzrə say
+  (admin üçün sətir məbləği, endirimsiz). PDF axtarışı da yazır.
 
 ## Açıq məsələlər
 - `YENILE.bat` Windows-da işləyir (istifadəçi v0.8.4-ə yenilənib, ekran şəklində görünür).
