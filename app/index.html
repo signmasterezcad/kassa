@@ -30,6 +30,29 @@ details.rsec>summary::before{content:"▸";display:inline-block;transition:trans
 details.rsec[open]>summary::before{transform:rotate(90deg)}
 details.rsec[open]{padding-bottom:10px}
 .rrange .rrsep{align-self:center;font-weight:700;opacity:.75;margin-left:8px}
+/* v1.32.0: 📄 PDF — çap üçün ayrıca sahə, ekranda görünmür */
+#pdfArea{display:none}
+.pdfhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
+.pdfhead h2{margin:0;font-size:18px}
+.pdfhead .meta{text-align:right;font-size:11px;color:#555}
+.pdfbody{display:grid;gap:10px}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root{--bg:#fff!important;--panel:#fff!important;--panel2:#f4f6f9!important;--card:#fff!important;--line:#d6dce4!important;--fg:#111!important;--muted:#555!important;--ok:#1b8a4b!important;--warn:#9a6a08!important;--bad:#c63c35!important;--accent:#2b67d6!important;--grid:#e3e7ed!important;color-scheme:light;padding:0!important}
+  html,body{height:auto!important;background:#fff!important;color:#111!important;background-image:none!important}
+  body>*:not(#pdfArea){display:none!important}
+  #pdfArea{display:block!important;font-size:11px;color:#111}
+  #pdfArea .tw{overflow:visible!important}
+  #pdfArea table{font-size:10.5px}
+  #pdfArea th,#pdfArea td{white-space:normal;padding:5px 6px}
+  #pdfArea tr,#pdfArea .kpi,#pdfArea .kassa{break-inside:avoid}
+  #pdfArea .kpi{border:1px solid #d6dce4;background:#fff!important;color:#111!important;box-shadow:none!important}
+  #pdfArea .kpi b{font-size:16px}
+  #pdfArea h4,#pdfArea summary{break-after:avoid}
+  #pdfArea details.rsec>summary::before{content:none}
+  #pdfArea .mchart{max-width:100%;height:auto}
+  #pdfArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 
 /* v1.26.0 🎨 Temalar (data-skin) */
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
@@ -579,6 +602,7 @@ h4{margin:6px 0 0;font-size:14px}
       <div class="frow">
         <span class="sub">Ödəniş:</span>
         <button class="tab sm" data-hp="all">Hamısı</button><button class="tab sm" data-hp="nağd">💵 Nağd</button><button class="tab sm" data-hp="kart">💳 Kart</button><button class="tab sm" data-hp="borc">📝 Nisyə</button>
+        <span class="grow"></span><button class="btn sm" data-pdf="hist" title="Seçilmiş günün / tarix aralığının satışlarını PDF et">📄 PDF</button>
       </div>
       <div id="hBody"></div>
     </div>
@@ -687,7 +711,7 @@ h4{margin:6px 0 0;font-size:14px}
 
 <div class="ov" id="ovRep" hidden>
   <div class="modal" role="dialog" aria-labelledby="rt">
-    <div class="mh"><h3 id="rt">📊 Hesabat</h3><button class="hbtn resetbtn" id="btnReset" hidden title="Sınaq satışlarını, xərcləri və hesabatları sil">🧹 Sistemi Sıfırla</button><button class="hbtn" data-close>Bağla</button></div>
+    <div class="mh"><h3 id="rt">📊 Hesabat</h3><button class="hbtn" data-pdf="rep" id="btnPdf" hidden title="Ekrandakı hesabatı (seçilmiş tarixlə) PDF et">📄 PDF</button><button class="hbtn resetbtn" id="btnReset" hidden title="Sınaq satışlarını, xərcləri və hesabatları sil">🧹 Sistemi Sıfırla</button><button class="hbtn" data-close>Bağla</button></div>
     <div class="mb">
       <div class="rtabs" id="rtabs"></div>
       <div id="rbody"></div>
@@ -722,6 +746,7 @@ h4{margin:6px 0 0;font-size:14px}
   </div>
 </div>
 
+<div id="pdfArea" aria-hidden="true"></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -788,7 +813,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.31.0";
+const APP_VERSION="1.32.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -3449,6 +3474,7 @@ function renderRep(){
   refreshCats();
   $("rt").textContent=mode==="set"?"⚙️ Ayarlar":mode==="stock"?"📦 Anbar":"📊 Hesabat";
   $("btnReset").hidden=!(mode==="rep"&&isAdmin()&&!PHONE_CLOUD&&!REMOTE);
+  $("btnPdf").hidden=mode!=="rep";
   const TABS=mode==="set"?setTabs():mode==="stock"?stockTabs():repTabs();
   if(!TABS.length&&!(mode==="rep"&&repAny())){$("ovRep").hidden=true;return}
   // v1.7.0 (sahibinin istəyi): Hesabatda tab yoxdur — bir səhifə, bütün bölmələr Ümumi Satış-da qutu (data-ks), basanda təfərrüat altında açılır.
@@ -4120,6 +4146,58 @@ document.addEventListener("change",e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(txt=>{const d=parseData(txt);if(!d||!d.sales)throw new Error("bu KASSA proqramının ehtiyat faylı deyil");
     pendingImport=d;renderRep();toast(`Fayl oxundu: ${d.sales.length} satış. Təsdiq üçün qırmızı düyməni basın`)}).catch(err=>toast("Fayl oxunmadı: "+err.message));
+});
+
+// ---------- 📄 PDF: Satış Tarixçəsi və Hesabat (v1.32.0, sahibinin istəyi) ----------
+// Ekrandakı görünüşün təmiz surəti #pdfArea-ya qoyulur və çap pəncərəsi açılır: orada "PDF kimi saxla" seçilir.
+// Çapda yalnız #pdfArea görünür (CSS @media print). Fayl adı document.title-dan götürülür.
+function pdfClone(node){
+  const c=node.cloneNode(true),src=node.querySelectorAll("input,select,textarea");
+  c.querySelectorAll("input,select,textarea").forEach((el,i)=>{const o=src[i];let v="";
+    if(o){if(o.tagName==="SELECT")v=o.selectedOptions[0]?.textContent||"";
+      else if(o.type==="checkbox"||o.type==="radio")v=o.checked?"✓":"—";
+      else if(o.type==="date")v=o.value?fmtDate(new Date(o.value+"T12:00").getTime()):"—";
+      else v=o.value===""?"—":o.value}
+    const s=document.createElement("b");s.textContent=v;el.replaceWith(s)});
+  c.querySelectorAll(".no-pdf,.rrange,.kback,script").forEach(x=>x.remove());
+  c.querySelectorAll("details").forEach(d=>d.open=true);
+  c.querySelectorAll("button").forEach(b=>{
+    if(b.classList.contains("kpi")){const d=document.createElement("div");d.className="kpi";d.innerHTML=b.innerHTML;
+      d.querySelectorAll(".sub").forEach(x=>{x.textContent=x.textContent.replace(/·?\s*(təfərrüat üçün|bağlamaq üçün) basın/,"").trim();if(!x.textContent)x.remove()});
+      d.querySelectorAll("span").forEach(x=>{x.textContent=x.textContent.replace(/\s*[▸▾]\s*$/,"")});b.replaceWith(d)}
+    else if(b.classList.contains("link")){const s=document.createElement("span");s.textContent=b.textContent;b.replaceWith(s)}
+    else b.remove()});
+  c.querySelectorAll("td.acts,th:empty").forEach(x=>{if(x.tagName==="TD"&&x.textContent.trim())return;x.remove()});
+  c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+  c.querySelectorAll("tr.confirm").forEach(x=>x.classList.remove("confirm"));
+  return c;
+}
+let pdfOldTitle=null;
+function makePdf(title,sub,node,fname){
+  const a=$("pdfArea"),now=Date.now();
+  a.innerHTML=`<div class="pdfhead"><div><h2>KASSA · ${esc(title)}</h2>${sub?`<div>${esc(sub)}</div>`:""}</div><div class="meta">Hazırlanıb: ${fmtDate(now)} ${fmtTime(now)}${me?`<br>${esc(me.name)}`:""}</div></div>`;
+  const b=document.createElement("div");b.className="pdfbody";b.append(pdfClone(node));a.append(b);
+  if(pdfOldTitle==null)pdfOldTitle=document.title;
+  document.title=fname;
+  const back=()=>{if(pdfOldTitle!=null){document.title=pdfOldTitle;pdfOldTitle=null}};
+  window.addEventListener("afterprint",back,{once:true});setTimeout(back,60000);
+  toast("Çap pəncərəsində “PDF kimi saxla” (Save as PDF) seçin");
+  setTimeout(()=>{try{window.print()}catch(e){back();toast("Çap pəncərəsi açılmadı: "+e)}},60);
+}
+const pdfRange=(f,t)=>{const fd=k=>fmtDate(new Date(k+"T12:00").getTime());
+  return !f&&!t?"Bütün dövr":f&&f===t?fd(f):`${f?fd(f):"əvvəldən"} – ${t?fd(t):"bu günədək"}`};
+const pdfRangeFile=(f,t)=>!f&&!t?"butun-dovr":f&&f===t?f:`${f||"evvelden"}_${t||dayKey(Date.now())}`;
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-pdf]");if(!t)return;
+  if(t.dataset.pdf==="hist"){
+    const pn={all:"Hamısı","nağd":"Nağd",kart:"Kart",borc:"Nisyə"}[hPay]||"",pf={"nağd":"-nagd",kart:"-kart",borc:"-nisye"}[hPay]||"";
+    makePdf("Satış tarixçəsi",`${pdfRange(hFrom,hTo)} · Ödəniş: ${pn}`,$("hBody"),`Satis-tarixcesi-${pdfRangeFile(hFrom,hTo)}${pf}`);
+  }else{
+    const SUBT={"nağd":"Nağd satış","kart":"Kart satış","borc":"Nisyə satış","kassapul":"Kassadakı pul"};
+    const tl=kSub?(SUBT[kSub]||((RT_REP.find(([k])=>k===kSub)||[,""])[1]).replace(/^\S+\s/,"")):"Hesabat (Ümumi Satış)";
+    const per=kSub==="anbarpul"?"Vəziyyət: "+fmtDate(Date.now()):pdfRange(rFrom,rTo);
+    makePdf(tl,per,$("rbody"),`Hesabat-${kSub?norm(tl).replace(/[^a-z0-9]+/g,"-")+"-":""}${kSub==="anbarpul"?dayKey(Date.now()):pdfRangeFile(rFrom,rTo)}`);
+  }
 });
 
 // ---------- Hadisələr ----------

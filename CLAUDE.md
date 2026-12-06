@@ -509,6 +509,11 @@ Mövcud məlumatı dəyişmək lazımdırsa, `upgrade()`-də birdəfəlik köç�
 5. Push-dan sonra yoxla: `https://raw.githubusercontent.com/signmasterezcad/kassa/main/app/index.html` yeni versiyanı verir (GitHub 5 dəqiqəyə qədər köhnəni göstərə bilər; yeni versiya görünənə qədər gözlə, sonra istifadəçiyə "hazırdır" de).
 6. İstifadəçiyə **tam ZIP göndərmə** — `YENILE.bat` ilə yeniləsin. (Keçmişdə iki dəfə söz verib ZIP göndərmişik, bu, etimadı sarsıdıb.)
 
+- **📄 PDF** (v1.32.0, sahibinin istəyi): Satış Tarixçəsində (`[data-pdf=hist]`, ödəniş sətrində) və Hesabat başlığında (`#btnPdf`, yalnız `mode==="rep"`) düymə.
+  `makePdf()` ekrandakı `#hBody` / `#rbody`-nin təmiz surətini (`pdfClone`: xanalar → mətn, düymələr silinir, `.kpi` düymələri qutu olur, `details` açılır, `.rrange`/`.kback` çıxır)
+  `#pdfArea`-ya qoyur və `window.print()` çağırır; `@media print`-də yalnız `#pdfArea` görünür (ağ fon). Fayl adı `document.title`-dan (məs. `Satis-tarixcesi-2026-12-06`).
+  Kitabxana yoxdur — "PDF kimi saxla" çap pəncərəsindən seçilir.
+
 ## Açıq məsələlər
 - `YENILE.bat` Windows-da işləyir (istifadəçi v0.8.4-ə yenilənib, ekran şəklində görünür).
 - WebView2 başladıcısının açılış sürəti Windows-da ölçülməyib.
