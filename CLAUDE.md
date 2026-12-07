@@ -307,6 +307,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.28.0 (sahibinin istəyi, `S.mig.dtfAlbom`):** Poliqrafiya → 🖨️ **DTF** `pq_dtf` (`free:1`, qiymət satanda, qeyd istəyə görə; maya yoxdur → tam xalis gəlir);
   Çərçivə və Satış → 📔 **Albom 10x15 — 6 ₼** `cer_albom1015`; anbarda adında "albom" + 10x15 olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
 - **v1.29.0 (sahibinin istəyi, `S.mig.hedefQutu`):** Çərçivə və Satış → 🎁 **Hədəf qutusu — 4 ₼** `cer_hedef`; anbarda adında "hədəf" + "qutu" olan mal hər açılışda reseptə 1 ədəd (şöbəyə görə).
+- **v1.34.0 (sahibinin istəyi, `S.mig.vatman`):** Çərçivə və Satış → 📜 **Vatman — 0.80 ₼** `cer_vatman`; anbarda adında "vatman" olan mal hər açılışda reseptə 1 vərəq (şöbəyə görə).
 - **v1.30.0 (sahibinin istəyi):** 🧾 Satış Tarixçəsində cəm qutuları (satış sayı, Cəmi, Nağd, Kart, Nisyə) və "📅 Günlər üzrə" cədvəli **yalnız admin**-ə görünür (`isAdmin()`); kassir yalnız satışların siyahısını görür.
 - **🔍 Audit 4 (v1.31.0, sahibinin istəyi "başdan ayağa audit")** — yoxlandı: sintaksis, təkrar funksiya/const/id, `$("id")`, TypeScript `--checkJs` (elan olunmamış ad yoxdur), Playwright ilə 14 icazə dəsti (xəta yoxdur),
   v1.10.1-dən sonrakı bütün kod sətir-sətir, Go vet/test. Düzəldilən: (1) qaytarma anbara **indiki** reseptlə qaytarırdı — satışdan sonra düyməyə material qoşulubsa, heç vaxt silinməmiş mal anbara düşürdü →
