@@ -314,6 +314,11 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   satış sətrində `u` (həqiqətən silinən [mat, 1 ədədə]), qaytarmada `ret.u` (`retU`: `l.u`, köhnə bir sətirli satışda `sale.used`, yoxdursa resept); (2) Samirə (auto nisyə) borc ödənəndən sonra satış silinəndə borc mənfi olurdu →
   `deleteSale` belə satışı silmir (əvvəl ödəniş silinməli); (3) şöbələrarası qəbulda iki şöbədə vahid fərqlidirsə (vərəq/paçka) say anbarı pozardı → `xfUnitBad`, qəbul olunmur, nişanda xəbərdarlıq;
   (4) avtomatik qoşulan materialı (A4, albom, konvert…) silmək olmurdu (reseptdən çıxarılsa da hər açılışda geri qoşulurdu) → `mdel` iki klikdə materialı reseptlərdən də çıxarır (qalıq varsa xəbərdarlıq).
+- **v1.35.0 (sahibinin istəyi):** Standart çərçivələr (`g_cer_std`) → **Çərçivə Sertifikat Ağ 5 ₼** `cs_sert_ag`, **Çərçivə Sertifikat Qəhvəyi 5 ₼** `cs_sert_qh` (`S.mig.cerSert`).
+  Hər açılışda adında çərçivə + "sertifika" + rəng (`ag` tam söz / `qehvey`) olan mal öz rənginin düyməsinə 1 ədəd (şöbəyə görə; başqa rəngin malı reseptdən çıxır). Şöbələrarası göndərmədə
+  qəbul edən şöbədə eyni adla mal yaranır və `acceptTransfer` → `upgrade()` ilə özü qoşulur (xərc `pay:"xfer"` köhnə qayda ilə). v0.99.0 ölçü qaydası sertifikat çərçivəsini götürmür; `pickMats`
+  pick sözündə çərçivə yoxdursa çərçivə mallarını göstərmir (Sertifikat Kağızı / Vizit seçiminə düşməsin). **📦 Anbar-da axtarış** `#stQ` (Qalıq/Sayım, Materiallar, Az qalanlar): `stQ`, `stFilter()` —
+  sətirlər `tr[data-sq]` (norm ad) yalnız gizlədilir (yazılmış rəqəmlər və fokus qalır), Esc təmizləyir, Anbar açılanda sıfırlanır.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

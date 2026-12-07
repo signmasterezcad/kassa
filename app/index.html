@@ -816,7 +816,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.34.0";
+const APP_VERSION="1.35.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1196,7 +1196,7 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
       const M=(S.materials||[]).filter(m=>sz(m.name)===sz(f.name)&&!bad(m.name)).pop();if(M)f.recipe.push([M.id,1])})}
   // v0.99.0 (sahibinin vitrindəki köhnə çərçivələri): adında "çərçivə" + ölçü (məs. "Çərçivə 15x21") olan material Standart çərçivələr-dəki eyni ölçülü düyməyə 1 ədəd qoşulur.
   // Hər açılışda, hər şöbənin öz materialı; lazer çərçivə materialları (adda laser/lazer) standart düymələrə qoşulmur.
-  {const sz=t=>{const m=String(t||"").match(/(?:^|\D)(\d{1,3})\s*[xх×]\s*(\d{1,3})(?!\d)/i);return m?m[1]+"x"+m[2]:""},isC=m=>/cercive|cerceve/.test(norm(m.name))&&!/laser|lazer/.test(norm(m.name));
+  {const sz=t=>{const m=String(t||"").match(/(?:^|\D)(\d{1,3})\s*[xх×]\s*(\d{1,3})(?!\d)/i);return m?m[1]+"x"+m[2]:""},isC=m=>/cercive|cerceve/.test(norm(m.name))&&!/laser|lazer|sertifika/.test(norm(m.name));
     S.items.filter(i=>!i.group&&i.parent==="g_cer_std"&&sz(i.name)).forEach(f=>{f.recipe=f.recipe||[];if(f.recipe.some(([m])=>{const M=mat(m);return M&&isC(M)}))return;
       const M=(S.materials||[]).filter(m=>isC(m)&&sz(m.name)===sz(f.name)).pop();if(M)f.recipe.push([M.id,1])})}
   // reseptə bu şöbənin 10x15 foto kağızı (hər şöbədə öz materialı; tapılmayıbsa sonrakı açılışda yenə axtarılır)
@@ -1244,6 +1244,14 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     if(cc){S.mig.vatman=1;if(!S.items.some(i=>i.id==="cer_vatman"))S.items.push({id:"cer_vatman",name:"Vatman",cat:cc.id,icon:"📜",color:"#0e7490",fav:0,ink:0,recipe:[],tiers:[[1,0.80]]})}}
   {const it=S.items.find(i=>i.id==="cer_vatman");if(it){it.recipe=it.recipe||[];const isV=m=>/vatman/.test(norm(m.name));
     const M=(S.materials||[]).filter(isV).pop();if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isV(X)}))it.recipe.push([M.id,1])}}
+  // v1.35.0 (sahibinin istəyi): Standart çərçivələr → Çərçivə Sertifikat Ağ / Qəhvəyi 5 ₼; anbarda adında "çərçivə" + "sertifika" + rəng (ağ / qəhvəyi) olan mal
+  // hər açılışda öz rənginin düyməsinə 1 ədəd qoşulur (şöbəyə görə; başqa rəngin malı reseptdən çıxır). Şöbələrarası göndərmədə qəbul edən şöbədə də özü qoşulur.
+  if(!S.mig.cerSert){const g=S.items.find(i=>i.id==="g_cer_std");
+    if(g){S.mig.cerSert=1;[["cs_sert_ag","Çərçivə Sertifikat Ağ","#94a3b8"],["cs_sert_qh","Çərçivə Sertifikat Qəhvəyi","#92400e"]].forEach(([id,name,color])=>{
+      if(!S.items.some(i=>i.id===id))S.items.push({id,name,cat:g.cat,parent:"g_cer_std",icon:"🖼️",color,fav:0,ink:0,recipe:[],tiers:[[1,5]]})})}}
+  {const isS=m=>{const n=norm(m.name);return /cercive|cerceve/.test(n)&&/sertifika/.test(n)},col=m=>{const n=norm(m.name);return /qehvey|qehvei/.test(n)?"qh":/(^|[^a-z])ag([^a-z]|$)/.test(n)?"ag":""};
+    [["cs_sert_ag","ag"],["cs_sert_qh","qh"]].forEach(([id,c])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.recipe=(it.recipe||[]).filter(([m])=>{const X=mat(m);return !(X&&isS(X)&&col(X)!==c)});
+      const M=(S.materials||[]).filter(m=>isS(m)&&col(m)===c).pop();if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
   // v0.88.0 (audit): id-siz zay qeydləri buludda vaxta görə tanınırdı — sayımda eyni anda yazılan iki qeyd bir-birini əzirdi.
   // Hər cihazda eyni id çıxsın deyə id vaxtdan + materialdan qurulur.
   (S.waste||[]).forEach(w=>{if(w&&w.id==null)w.id="w"+w.ts+"_"+(w.mat||"")});
@@ -2203,7 +2211,8 @@ const okey=o=>o.uid||(o.id+(o.from?"@"+o.from:"")+(o.mat?"#"+o.mat:""));
 // v0.82.0: satanda material seçimi (it.pick = açar söz, məs. "sertifikat"): bu şöbənin adında o söz olan materialları
 // pick: söz(lər) — hamısı adda olmalıdır; "!söz" — adda olmamalıdır (v0.96.0, məs. "lamin !a3")
 const pickMats=it=>{if(!it?.pick)return[];const ws=norm(it.pick).split(" ").filter(Boolean);
-  return (S.materials||[]).filter(m=>{const n=norm(m.name);return ws.every(w=>w[0]==="!"?!n.includes(w.slice(1)):n.includes(w))})};
+  const fr=!ws.some(w=>/cercive|cerceve/.test(w));
+  return (S.materials||[]).filter(m=>{const n=norm(m.name);if(fr&&/cercive|cerceve/.test(n))return false;return ws.every(w=>w[0]==="!"?!n.includes(w.slice(1)):n.includes(w))})};
 // sətrin resepti: seçilən material + reseptin qalan (seçim olmayan) hissəsi
 function lineRecipe(o){const it=item(o.id);if(!it)return[];const mt=o.mat||o.ret?.mat;if(!mt)return it.recipe;
   const pm=pickMats(it).map(m=>m.id);return [...it.recipe.filter(([m])=>!pm.includes(m)&&m!==mt),[mt,it.pickQ||1]]}
@@ -3486,6 +3495,13 @@ function repCollapse(box,pre){const kids=[...box.children];let cur=null,i=0;cons
       if(all||repOpen.has(key))d.open=true;const sm=document.createElement("summary");sm.innerHTML=el.innerHTML;d.appendChild(sm);el.replaceWith(d);cur=d;
       sm.addEventListener("click",()=>setTimeout(()=>{d.open?repOpen.add(key):repOpen.delete(key);try{localStorage.setItem("kassa.repOpen",JSON.stringify([...repOpen]))}catch(e){}},0));return}
     if(cur&&!el.classList.contains("kpis"))cur.appendChild(el);else if(el.classList.contains("kpis"))cur=null})}
+// v1.35.0 (sahibinin istəyi): 📦 Anbar-da axtarış — sətirlər yalnız gizlədilir (yenidən çəkilmir: fokus və yazılmış rəqəmlər qalır)
+let stQ="";
+function stFilter(){const b=$("rbody"),ws=norm(stQ).split(" ").filter(Boolean);let n=0,t=0;
+  b.querySelectorAll("tr[data-sq]").forEach(tr=>{const ok=ws.every(w=>tr.dataset.sq.includes(w));tr.hidden=!ok;if(!tr.classList.contains("selrow")){t++;if(ok)n++}});
+  const e=$("stQn");if(e)e.textContent=ws.length?(n?`${n} / ${t} mal`:"Heç nə tapılmadı"):""}
+document.addEventListener("input",e=>{if(e.target.id!=="stQ")return;stQ=e.target.value;stFilter()});
+document.addEventListener("keydown",e=>{if(e.target.id==="stQ"&&e.key==="Escape"&&stQ){e.stopPropagation();e.preventDefault();stQ="";e.target.value="";stFilter()}},true);
 function renderRep(){
   refreshCats();
   $("rt").textContent=mode==="set"?"⚙️ Ayarlar":mode==="stock"?"📦 Anbar":"📊 Hesabat";
@@ -3727,17 +3743,17 @@ function renderRep(){
     const low=S.materials.filter(m=>m.stock<=m.min).sort((a,b)=>(a.stock-a.min)-(b.stock-b.min));
     h=low.length?`<p class="sub">Qalığı minimum həddə və ya ondan aşağı düşən materiallar. Minimumu “Materiallar” tabında dəyişə bilərsiniz.</p>
       <div class="tw"><table><tr><th>Material</th><th class="n">Qalıq</th><th class="n">Minimum</th><th>Vəziyyət</th></tr>
-      ${low.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td class="n">${fmtN(m.stock)} ${esc(m.unit||"")}</td><td class="n">${m.min}</td><td>${m.stock<=0?'<span class="pill bad">Bitib</span>':'<span class="pill warn">Az qalıb</span>'}</td></tr>`).join("")}</table></div>
+      ${low.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td><b>${esc(m.name)}</b></td><td class="n">${fmtN(m.stock)} ${esc(m.unit||"")}</td><td class="n">${m.min}</td><td>${m.stock<=0?'<span class="pill bad">Bitib</span>':'<span class="pill warn">Az qalıb</span>'}</td></tr>`).join("")}</table></div>
       <p class="sub">Alanda: 💸 Xərclər → 📦 Mal alışı — anbar özü artır.</p>`
       :`<p class="sub empty-grp">✓ Bütün materiallar kifayət qədərdir${S.materials.length?"":" (hələ material yoxdur — “Materiallar” tabında əlavə edin)"}.</p>`;
   }
   if(rtab==="anbar"){const SM=can("stockMat"),XF=xfCan();
     h=`<p class="sub">Sayım: rəfdə saydığınız rəqəmi "Faktiki" xanasına yazın. Fərq qeydə alınmayan zay və ya itkidir. "Alış" xanasına yeni gələn kağızı yazın.</p>
     <div class="tw"><table><tr><th>Material</th><th class="n">Maya</th><th class="n">Sistemdə</th><th class="n">Faktiki</th><th class="n">Alış (+)</th><th>Vəziyyət</th>${XF?"<th>Şöbəyə</th>":""}</tr>
-    ${S.materials.map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${SM?`<input id="c_${m.id}" type="number" step="0.01" value="${m.cost}">`:(can("cost")?m2(m.cost):"—")}</td><td class="n">${fmtN(m.stock)}</td>
+    ${S.materials.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td>${esc(m.name)}</td><td class="n">${SM?`<input id="c_${m.id}" type="number" step="0.01" value="${m.cost}">`:(can("cost")?m2(m.cost):"—")}</td><td class="n">${fmtN(m.stock)}</td>
       <td class="n"><input id="f_${m.id}" type="number" step="any" min="0" placeholder="${+(+m.stock).toFixed(3)}"></td><td class="n">${SM?`<input id="b_${m.id}" type="number" step="any" min="0" placeholder="0">`:"—"}</td>
       <td>${m.stock<=m.min?`<span class="pill warn">Az qalıb (min ${m.min})</span>`:`<span class="pill ok">Normal</span>`}</td>${XF?`<td><button class="btn ghost sm" data-xf="${m.id}" ${m.stock>0?"":"disabled"} title="Başqa şöbəyə göndər">🔁 Göndər</button></td>`:""}</tr>
-      ${XF&&xfOpen===m.id?`<tr class="selrow"><td colspan="7"><div class="frow" style="align-items:flex-end"><span>🔁 <b>${esc(m.name)}</b> başqa şöbəyə:</span>
+      ${XF&&xfOpen===m.id?`<tr class="selrow" data-sq="${esc(norm(m.name))}"><td colspan="7"><div class="frow" style="align-items:flex-end"><span>🔁 <b>${esc(m.name)}</b> başqa şöbəyə:</span>
         <label class="f">Neçə ${esc(m.unit||"ədəd")}<input id="xf_q" type="number" step="any" min="0" max="${+m.stock}" placeholder="məs. 2"></label>
         <label class="f">Məbləğ ₼ <span class="sub">(istəyə görə)</span><input id="xf_amt" type="number" step="0.01" min="0" placeholder="boş = orta maya" title="Boş qalsa: say × orta maya (1 ${esc(m.unit||"ədəd")} = ${(+m.cost||0).toFixed(4)} ₼)"></label>
         <label class="f">Hansı şöbəyə<select id="xf_to">${(S.branches||[]).filter(b=>b.id!==curShop()).map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</select></label>
@@ -3757,7 +3773,9 @@ function renderRep(){
   if(rtab==="supp"){stab="list";h=suppListHtml()}
   if(rtab==="cloud") h=renderCloud();
   if(rtab==="phone") h=`<div id="phoneBox" class="phonebox"><p class="sub">Yüklənir…</p></div>`;
+  if(mode==="stock"&&["anbar","mat","low"].includes(rtab)&&S.materials.length)h=`<div class="frow stq"><input id="stQ" type="search" placeholder="🔍 Mal axtar… (məs. a4, cerceve, sertifikat)" value="${esc(stQ)}" autocomplete="off" style="flex:1;min-width:200px;max-width:420px"><span class="sub" id="stQn"></span></div>`+h;
   $("rbody").innerHTML=h;
+  if(mode==="stock")stFilter();
   if(mode==="rep"&&RT_REP.some(([k])=>k===rtab))repCollapse($("rbody"),mode==="rep"&&kSub?"kassa-"+kSub:"");
   if(rtab==="backup")fillBackupList();
   if(rtab==="phone")fillPhone();
@@ -3887,7 +3905,7 @@ function openSet(tab,sc){mode="set";rtab=tab;if(sc)setCat=sc;$("ovRep").hidden=f
 function renderMatAdmin(){
   return `<p class="sub">Material adını, mayasını (1 vərəq / ədəd üçün alış qiyməti) və minimum qalığı dəyişin. Qalıq "Anbar / Sayım" bölməsindən dəyişir.</p>
   <div class="tw"><table><tr><th>Material</th><th class="n">Maya ₼</th><th class="n">Min. qalıq</th><th class="n">Qalıq</th><th>📷 Barkod</th><th class="n" title="1 dəfə oxudanda anbara neçə düşür">1 barkodda</th><th></th></tr>
-  ${S.materials.map(m=>`<tr><td><input id="m_n_${m.id}" value="${esc(m.name)}" class="wide"></td>
+  ${S.materials.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td><input id="m_n_${m.id}" value="${esc(m.name)}" class="wide"></td>
     <td class="n"><input id="m_c_${m.id}" type="number" step="0.001" value="${m.cost}"></td>
     <td class="n"><input id="m_min_${m.id}" type="number" step="any" min="0" value="${m.min}"></td><td class="n">${fmtN(m.stock)}</td>
     <td><input id="m_b_${m.id}" value="${esc(m.bar||"")}" placeholder="—" autocomplete="off" style="width:140px"></td>
@@ -4243,7 +4261,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="btnCloud"){mode="set";rtab="cloud";draft=null;renderRep();$("ovRep").hidden=false}
   else if(t.id==="btnZay")openZay();
   else if(t.id==="zSave")saveZay();
-  else if(t.id==="btnStock"){mode="stock";rtab="anbar";draft=null;renderRep();$("ovRep").hidden=false}
+  else if(t.id==="btnStock"){mode="stock";rtab="anbar";draft=null;stQ="";renderRep();$("ovRep").hidden=false}
   else if(t.id==="btnRep"){mode="rep";rtab="kassa";kSub="";draft=null;rFrom=rTo=dayKey(Date.now());renderRep();$("ovRep").hidden=false}
   else if(t.id==="wheel"&&isAdmin()){mode="rep";rtab="kassa";kSub="";draft=null;rTo=dayKey(Date.now());rFrom=rTo.slice(0,8)+"01";renderRep();$("ovRep").hidden=false}
   else if(t.id==="btnEdit"){setEdit(!editMode)}

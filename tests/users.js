@@ -590,6 +590,28 @@ let n = 0;
     out.push(!mat('mAu') && item('iAu').recipe.length === 0);
     const B = JSON.parse(bk); Object.assign(S, B); S.kzReq = bKz; me = bMe; order = []; document.querySelectorAll('.ov').forEach(o => o.hidden = true); save(); return out; });
   ok(r.every(Boolean), 'v1.31.0 audit: qaytarma anbarı, ödənilmiş borclu satış, vahid fərqi, material silmə ' + JSON.stringify(r));}
+  // v1.35.0: Çərçivə Sertifikat Ağ / Qəhvəyi + göndərmədə qəbul edən şöbədə özü qoşulur + Anbarda axtarış
+  {const r = await p.evaluate(() => { const bk = JSON.stringify({ items: S.items, materials: S.materials, cats: S.cats, transfers: S.transfers || [], purchases: S.purchases }), bMig = !!S.mig.cerSert; delete S.mig.cerSert;
+    const out = [];
+    if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' });
+    if (!S.items.some(i => i.id === 'g_cer_std')) S.items.push({ id: 'g_cer_std', name: 'Standart çərçivələr', cat: 'cerceve', group: 1, recipe: [], tiers: [[1, 0]] });
+    if (!S.items.some(i => i.id === 'cs_10_15')) S.items.push({ id: 'cs_10_15', name: 'Çərçivə 10x15', cat: 'cerceve', parent: 'g_cer_std', recipe: [], tiers: [[1, 3]] });
+    S.items = S.items.filter(i => !/^cs_sert/.test(i.id));
+    S.materials.push({ id: 'mSA', name: 'Çərçivə Sertifikat ağ 10x15', unit: 'ədəd', stock: 3, cost: 2, min: 0 }, { id: 'mSK', name: 'Sertifikat Kağızı 250 qram', unit: 'vərəq', stock: 10, cost: 0.1, min: 0 });
+    upgrade();
+    const A = item('cs_sert_ag'), Q = item('cs_sert_qh'), C = item('cs_10_15');
+    out.push(!!A && !!Q && A.tiers[0][1] === 5 && Q.tiers[0][1] === 5 && A.parent === 'g_cer_std' && Q.parent === 'g_cer_std');
+    out.push(A.recipe.some(([m]) => m === 'mSA') && !Q.recipe.some(([m]) => m === 'mSA') && !C.recipe.some(([m]) => m === 'mSA'));
+    out.push(!pickMats({ pick: 'sertifikat' }).some(m => m.id === 'mSA') && pickMats({ pick: 'sertifikat' }).some(m => m.id === 'mSK'));
+    S.transfers = S.transfers || []; S.transfers.push({ id: 'trS', ts: Date.now(), from: 'xx', to: curShop(), mat: 'z', name: 'Çərçivə Sertifikat qəhvəyi', unit: 'ədəd', q: 2, cost: 2.5, by: 'X' });
+    acceptTransfer('trS'); const M = S.materials.find(m => m.name === 'Çərçivə Sertifikat qəhvəyi');
+    out.push(!!M && M.stock === 2 && Q.recipe.some(([m]) => m === M.id) && !A.recipe.some(([m]) => m === M.id) && S.purchases.some(x => x.xfer === 'trS' && Math.abs(x.total - 5) < 0.001));
+    mode = 'stock'; rtab = 'anbar'; stQ = ''; renderRep(); $('ovRep').hidden = false; const q = $('stQ'); q.value = 'qehvey'; q.dispatchEvent(new Event('input', { bubbles: true }));
+    const vis = [...$('rbody').querySelectorAll('tr[data-sq]')].filter(tr => !tr.hidden).map(tr => tr.dataset.sq);
+    out.push(vis.length === 1 && /qehvey/.test(vis[0]) && document.activeElement !== null);
+    rtab = 'mat'; renderRep(); out.push([...$('rbody').querySelectorAll('tr[data-sq]')].filter(tr => !tr.hidden).length === 1);
+    stQ = ''; const B = JSON.parse(bk); Object.assign(S, B); if (bMig) S.mig.cerSert = 1; else delete S.mig.cerSert; document.querySelectorAll('.ov').forEach(o => o.hidden = true); save(); return out; });
+  ok(r.every(Boolean), 'v1.35.0: sertifikat çərçivələri, göndərmədə qoşulma, Anbar axtarışı ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();
