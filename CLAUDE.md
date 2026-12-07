@@ -319,6 +319,12 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   qəbul edən şöbədə eyni adla mal yaranır və `acceptTransfer` → `upgrade()` ilə özü qoşulur (xərc `pay:"xfer"` köhnə qayda ilə). v0.99.0 ölçü qaydası sertifikat çərçivəsini götürmür; `pickMats`
   pick sözündə çərçivə yoxdursa çərçivə mallarını göstərmir (Sertifikat Kağızı / Vizit seçiminə düşməsin). **📦 Anbar-da axtarış** `#stQ` (Qalıq/Sayım, Materiallar, Az qalanlar): `stQ`, `stFilter()` —
   sətirlər `tr[data-sq]` (norm ad) yalnız gizlədilir (yazılmış rəqəmlər və fokus qalır), Esc təmizləyir, Anbar açılanda sıfırlanır.
+- **v1.36.0 (sahibinin ehtiyat faylının yoxlanışından sonra):** (1) `matKey(name)` — sözlərin yeri/böyük-kiçik/mötərizə fərqli olsa da eyni mal ("A4 Sadə 80 qram" = "Sadə A4 80 qram"); `matByName()` şöbələrarası qəbulda (`xfMat`),
+  Mal alışında yeni mal, barkodla yeni mal və Materiallar → "+ Əlavə et"-də (artıq varsa yaratmır) işlənir. Hər açılışda eyni açar + eyni vahidli mallar **birləşdirilir** (qalıq toplanır, maya orta,
+  reseptlər / alışlar / zay / satış `used`, `u`, `mat` köhnəyə yönəlir). A4 mal "paçka" vahidi ilə amma maya < 0.05 (1 vərəqin qiyməti) → vahid "vərəq" (say dəyişmir) — Midada belə yazılmışdı,
+  Hövsanda ikinci mal yaranmışdı (Mida → Hövsan "25 paçka" = əslində 25 vərəq, 0.27 ₼). (2) Standart çərçivələr → **Çərçivə 50x70 (Qara hamar nazik) 15 ₼** `cs_50_70` (`S.mig.cer5070`, 30x45-dən sonra),
+  anbardakı "50x70 Çərçivə…" ölçü qaydası ilə qoşulur. (3) **Konfet Kartı 0.40** `kk_040` → hər açılışda bu şöbənin 10x15 foto kağızından 1 vərəq (polaroid qaydası).
+  Sahibinə: Leyla faizini görmək üçün Ayarlar → Kassirlər → Leyla → "👥 % Öz faizini görmək" (`myComm`) işarələnməlidir; Hövsanda 15x21 foto kağızı (−17, maya 0) və A3 (−16) sayılmalıdır.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

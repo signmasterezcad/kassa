@@ -816,7 +816,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.35.0";
+const APP_VERSION="1.36.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1252,6 +1252,28 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
   {const isS=m=>{const n=norm(m.name);return /cercive|cerceve/.test(n)&&/sertifika/.test(n)},col=m=>{const n=norm(m.name);return /qehvey|qehvei/.test(n)?"qh":/(^|[^a-z])ag([^a-z]|$)/.test(n)?"ag":""};
     [["cs_sert_ag","ag"],["cs_sert_qh","qh"]].forEach(([id,c])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.recipe=(it.recipe||[]).filter(([m])=>{const X=mat(m);return !(X&&isS(X)&&col(X)!==c)});
       const M=(S.materials||[]).filter(m=>isS(m)&&col(m)===c).pop();if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
+  // v1.36.0 (sahibinin istəyi): A4 kağızı "paçka" vahidi ilə, amma 1 vərəqin qiyməti ilə yazılıbsa (maya < 0.05) — vahid vərəqdir (say dəyişmir)
+  (S.materials||[]).forEach(m=>{if(m.unit==="paçka"&&/a4/.test(norm(m.name))&&(+m.cost||0)<0.05){m.unit="vərəq";(S.purchases||[]).forEach(p=>(p.lines||[]).forEach(l=>{if(l.mat===m.id&&l.unit==="paçka")l.unit="vərəq"}))}});
+  // v1.36.0: eyni mal (sözlərin yeri fərqli, vahid eyni) iki dəfə yaranıbsa birləşdirilir — qalıq toplanır, maya orta, reseptlər/alışlar/zay/satışlar köhnəyə yönəlir
+  {const ms=S.materials||[];for(let i=ms.length-1;i>0;i--){const D=ms[i],K=ms.slice(0,i).find(m=>matKey(m.name)===matKey(D.name)&&(m.unit||"ədəd")===(D.unit||"ədəd"));if(!K)continue;
+    const a=+K.stock||0,b=+D.stock||0,pa=Math.max(0,a),pb=Math.max(0,b);if(pa+pb>0)K.cost=(pa*(+K.cost||0)+pb*(+D.cost||0))/(pa+pb);K.stock=Math.round((a+b)*1e6)/1e6;
+    if(!K.bar&&D.bar){K.bar=D.bar;K.barQ=D.barQ}K.min=Math.max(+K.min||0,+D.min||0);
+    const sw=x=>x===D.id?K.id:x;
+    S.items.forEach(it=>{if(!it.recipe)return;const r=[];it.recipe.forEach(([m,q])=>{m=sw(m);const e=r.find(x=>x[0]===m);if(e)e[1]=Math.max(e[1],q);else r.push([m,q])});it.recipe=r});
+    (S.purchases||[]).forEach(p=>(p.lines||[]).forEach(l=>{l.mat=sw(l.mat)}));(S.waste||[]).forEach(w=>{w.mat=sw(w.mat)});
+    (S.sales||[]).forEach(s=>{if(s.used&&D.id in s.used){s.used[K.id]=(s.used[K.id]||0)+s.used[D.id];delete s.used[D.id]}(s.lines||[]).forEach(l=>{if(l.u)l.u=l.u.map(([m,q])=>[sw(m),q]);if(l.mat)l.mat=sw(l.mat);if(l.ret&&l.ret.mat)l.ret.mat=sw(l.ret.mat)})});
+    ms.splice(i,1)}}
+  // v1.36.0 (sahibinin istəyi): Standart çərçivələr → Çərçivə 50x70 (Qara hamar nazik) 15 ₼ — anbardakı "50x70 Çərçivə…" v0.99.0 ölçü qaydası ilə özü qoşulur
+  if(!S.mig.cer5070){const g=S.items.find(i=>i.id==="g_cer_std");
+    if(g){S.mig.cer5070=1;if(!S.items.some(i=>i.id==="cs_50_70")){const it={id:"cs_50_70",name:"Çərçivə 50x70 (Qara hamar nazik)",cat:g.cat,parent:"g_cer_std",icon:"🖼️",color:"#92400e",fav:0,ink:0,recipe:[],tiers:[[1,15]]};
+      const j=S.items.findIndex(i=>i.id==="cs_30_45");if(j>=0)S.items.splice(j+1,0,it);else S.items.push(it)}}}
+  {const sz=t=>{const m=String(t||"").match(/(?:^|\D)(\d{1,3})\s*[xх×]\s*(\d{1,3})(?!\d)/i);return m?m[1]+"x"+m[2]:""},isC=m=>/cercive|cerceve/.test(norm(m.name))&&!/laser|lazer|sertifika/.test(norm(m.name));
+    const f=S.items.find(i=>i.id==="cs_50_70");if(f){f.recipe=f.recipe||[];if(!f.recipe.some(([m])=>{const M=mat(m);return M&&isC(M)})){const M=(S.materials||[]).filter(m=>isC(m)&&sz(m.name)==="50x70").pop();if(M)f.recipe.push([M.id,1])}}}
+  // v1.36.0 (sahibinin istəyi): Konfet Kartı 0.40 — bu şöbənin 10x15 foto kağızından 1 vərəq (polaroid qaydası kimi, hər açılışda)
+  {const P=S.items.find(i=>i.id==="kk_040");
+    if(P){P.recipe=P.recipe||[];if(!P.recipe.some(([m])=>mat(m))){const f=S.items.find(i=>i.id==="fk_1015"),own=(f?.recipe||[]).find(([m])=>mat(m));
+      const M=own?mat(own[0]):(S.materials||[]).filter(m=>/10\s*[xх×]\s*15/i.test(m.name||"")&&!/çərçivə|cerceve|cercive|plaket|albom/i.test(norm(m.name||""))).pop();
+      if(M)P.recipe.push([M.id,1])}}}
   // v0.88.0 (audit): id-siz zay qeydləri buludda vaxta görə tanınırdı — sayımda eyni anda yazılan iki qeyd bir-birini əzirdi.
   // Hər cihazda eyni id çıxsın deyə id vaxtdan + materialdan qurulur.
   (S.waste||[]).forEach(w=>{if(w&&w.id==null)w.id="w"+w.ts+"_"+(w.mat||"")});
@@ -2084,7 +2106,7 @@ function sendTransfer(mid,q,to,amt){const m=mat(mid);q=Math.round((+q||0)*1e6)/1
   S.purchases.push({id:newId("p"),ts:Date.now(),supplier:`🔁 ${shopNm(to)} şöbəsinə göndərildi`,pay:"xfer",xfer:tid,worker:curName(),total:-tc,
     lines:[{mat:m.id,name:m.name,unit:m.unit||"ədəd",qty:-q,total:-tc}]});
   save();toast(`🔁 ${fmtN(q)} ${m.unit||"ədəd"} ${m.name} → ${shopNm(to)} göndərildi. Orada "Qəbul et" basılanda anbara düşəcək.`);return true}
-const xfMat=t=>S.materials.find(x=>norm(x.name).trim()===norm(t.name).trim()),xfUnitBad=t=>{const m=xfMat(t);return m&&(m.unit||"ədəd")!==(t.unit||"ədəd")?m.unit||"ədəd":""};
+const xfMat=t=>matByName(t.name),xfUnitBad=t=>{const m=xfMat(t);return m&&(m.unit||"ədəd")!==(t.unit||"ədəd")?m.unit||"ədəd":""};
 function acceptTransfer(id){const t=(S.transfers||[]).find(x=>x.id===id);if(!t||t.done||t.to!==curShop())return;
   // v1.31.0 (audit): iki şöbədə vahid fərqlidirsə (məs. vərəq / paçka) say anbarı pozardı — əvvəl vahidi eyniləşdirmək lazımdır
   const bu=xfUnitBad(t);if(bu){toast(`⚠ "${t.name}" göndərilib ${t.unit||"ədəd"} ilə, bu şöbədə isə vahidi "${bu}"-dir. Əvvəl 📦 Anbar → Materiallar-da vahidi/adı düzəldin (və ya admin malı ayrı adla qəbul etsin)`);return}
@@ -2133,6 +2155,8 @@ function removeItem(id){
   return ids.size-1;
 }
 const delLabel=(it,yes,no)=>delArm===it.id?(isGroup(it)&&kids(it.id).length?`${kids(it.id).length} düymə ilə sil?`:yes):no;
+// v1.36.0 (sahibinin istəyi): malın "açarı" — sözlərin yeri fərqli olsa da eyni mal ("A4 Sadə 80 qram" = "Sadə A4 80 qram"); mötərizə/vergül nəzərə alınmır
+const matKey=t=>norm(t).replace(/[()\[\],.;:/]+/g," ").split(" ").filter(Boolean).sort().join(" "),matByName=(n,ex)=>(S.materials||[]).find(m=>m!==ex&&matKey(m.name)===matKey(n));
 const norm=t=>String(t||"").toLocaleLowerCase("az").replace(/[əäçğışöüİ]/g,c=>({ə:"e",ä:"e",ç:"c",ğ:"g",ı:"i",ş:"s",ö:"o",ü:"u",İ:"i"}[c])).replace(/\s+/g," ").trim();
 function searchList(){
   const w=norm(q).split(" ").filter(Boolean);if(!w.length)return [];
@@ -3052,7 +3076,7 @@ async function savePurchase(){
   for(const l of lines){
     const c=lineCalc(l);let M;
     if(l.mat==="__new"){
-      const nm=l.newName.trim();M=S.materials.find(m=>norm(m.name)===norm(nm));
+      const nm=l.newName.trim();M=matByName(nm);
       if(!M){M={id:newId("m"),name:nm,unit:l.unit,cost:0,stock:0,min:0};S.materials.push(M)}
     }else M=mat(l.mat);
     const before=Math.max(0,M.stock),prevCost=M.cost;
@@ -3100,7 +3124,7 @@ document.addEventListener("click",e=>{
   else if(a==="barlink"||a==="barnew"){if(!barAsk||!can("expBuy"))return;const q=parseFloat(String($("b_q")?.value||"1").replace(",","."))||1;let M;
     if(a==="barlink"){M=mat($("b_mat")?.value);if(!M){toast("Malı seçin");return}}
     else{const nm=($("b_nn")?.value||"").replace(/\s+/g," ").trim();if(!nm){toast("Yeni malın adını yazın");$("b_nn")?.focus();return}
-      M=S.materials.find(m=>norm(m.name)===norm(nm));if(!M){M={id:newId("m"),name:nm,unit:$("b_un").value,cost:0,stock:0,min:0};S.materials.push(M)}}
+      M=matByName(nm);if(!M){M={id:newId("m"),name:nm,unit:$("b_un").value,cost:0,stock:0,min:0};S.materials.push(M)}}
     if(barMat(barAsk.code)&&barMat(barAsk.code)!==M){toast("Bu barkod artıq başqa mala qoşulub");return}
     M.bar=barAsk.code;M.barQ=q;barAsk=null;barAddLine(M);save();toast(`📷 Barkod "${M.name}" malına qoşuldu ✓ (1 oxutma = ${fmtN(q)} ${M.unit||"ədəd"})`);
     renderExp();setTimeout(()=>$("p_bar")?.focus(),0);return}
@@ -4093,7 +4117,8 @@ document.addEventListener("click",e=>{
     upgrade();save();renderHeader();toast(dup.length?`⚠ Eyni barkod bir neçə malda: ${dup.map(m=>m.name).join(", ")} — düzəldin`:"Materiallar yadda saxlandı");
   }
   else if(a==="madd"){
-    const n=$("nm_name").value.trim();if(!n){toast("Materialın adını yazın");return}
+    const n=$("nm_name").value.replace(/\s+/g," ").trim();if(!n){toast("Materialın adını yazın");return}
+    {const E=matByName(n);if(E){toast(`"${E.name}" artıq anbarda var — yeni mal yaradılmadı. Qalığı "Qalıq / Sayım"-da dəyişin`);return}}
     S.materials.push({id:newId("m"),name:n,cost:parseFloat($("nm_cost").value)||0,stock:parseFloat($("nm_stock").value)||0,min:parseFloat($("nm_min").value)||0});
     upgrade();save();renderHeader();toast(`"${n}" əlavə olundu`);
   }

@@ -612,6 +612,20 @@ let n = 0;
     rtab = 'mat'; renderRep(); out.push([...$('rbody').querySelectorAll('tr[data-sq]')].filter(tr => !tr.hidden).length === 1);
     stQ = ''; const B = JSON.parse(bk); Object.assign(S, B); if (bMig) S.mig.cerSert = 1; else delete S.mig.cerSert; document.querySelectorAll('.ov').forEach(o => o.hidden = true); save(); return out; });
   ok(r.every(Boolean), 'v1.35.0: sertifikat çərçivələri, göndərmədə qoşulma, Anbar axtarışı ' + JSON.stringify(r));}
+  // v1.36.0: sözlərin yeri fərqli mal ikinci dəfə yaranmır, paçka→vərəq (A4), birləşdirmə, 50x70 çərçivə, Konfet 0.40 → 10x15
+  {const r = await p.evaluate(() => { const bk = JSON.stringify({ items: S.items, materials: S.materials, transfers: S.transfers || [], purchases: S.purchases, sales: S.sales }), bMig = !!S.mig.cer5070; delete S.mig.cer5070;
+    const out = []; S.kzReq = false;
+    S.materials.push({ id: 'mA1', name: 'A4 Sadə 80 qram', unit: 'vərəq', stock: 100, cost: 0.011, min: 0 }, { id: 'mA2', name: 'Sadə A4 80 qram', unit: 'paçka', stock: 25, cost: 0.0108, min: 0 },
+      { id: 'mFr', name: '50x70 Çərçivə ( Qara hamar Nazik)', unit: 'ədəd', stock: 12, cost: 10.5, min: 0 });
+    S.items.forEach(i => { if (i.recipe) i.recipe = i.recipe.map(([m, q]) => [m === 'mA2' ? 'mA2' : m, q]) }); const ai = S.items.find(i => i.parent === 'g_a4'); if (ai) ai.recipe = [['mA2', 1]];
+    upgrade();
+    out.push(!mat('mA2') && mat('mA1').stock === 125 && mat('mA1').unit === 'vərəq' && (!ai || ai.recipe.some(([m]) => m === 'mA1')));
+    S.transfers = S.transfers || []; S.transfers.push({ id: 'trK', ts: Date.now(), from: 'xx', to: curShop(), mat: 'z', name: 'sadə  a4 80 QRAM', unit: 'vərəq', q: 10, cost: 0.01, by: 'X' }); acceptTransfer('trK');
+    out.push(mat('mA1').stock === 135 && S.materials.filter(m => matKey(m.name) === matKey('A4 Sadə 80 qram')).length === 1);
+    const c = item('cs_50_70'); out.push(!!c && c.tiers[0][1] === 15 && c.parent === 'g_cer_std' && c.recipe.some(([m]) => m === 'mFr'));
+    const k = item('kk_040'); out.push(!k || k.recipe.some(([m]) => /10\s*x\s*15/i.test(mat(m)?.name || '')) || !S.materials.some(m => /10x15/.test(m.name)));
+    const B = JSON.parse(bk); Object.assign(S, B); if (bMig) S.mig.cer5070 = 1; else delete S.mig.cer5070; save(); return out; });
+  ok(r.every(Boolean), 'v1.36.0: təkrar mal yaranmır / birləşir, 50x70 çərçivə, Konfet 10x15 ' + JSON.stringify(r));}
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();
