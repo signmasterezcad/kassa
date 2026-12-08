@@ -804,7 +804,7 @@ const SEED = {
 };
 const DEFAULT_CATS=[["search","🔍 Axtarış"],["cap","Çap"],["foto","Foto"],["viz","Vizit / Promo"],["skan","Skan / Kserokopiya"],["lam","Laminasiya / Cild"],["kag","Kağız satışı"]];
 let CATS=[];
-function refreshCats(){CATS=[["search","🔍 Axtarış"],...S.cats.map(c=>[c.id,c.name])];if(cat==="search"||!CATS.some(c=>c[0]===cat))cat=S.cats[0]?.id||"search"} // v0.56.0: "Axtarış" tabı yoxdur, axtarış çubuğu həmişə görünür
+function refreshCats(){CATS=[["search","🔍 Axtarış"],...S.cats.map(c=>[c.id,c.name])];if(cat!=="search"&&!CATS.some(c=>c[0]===cat))cat="search"} // v1.38.0: açılışda heç bir bölmə seçilmir ("search" = seçilməyib), sahibi özü seçir // v0.56.0: "Axtarış" tabı yoxdur, axtarış çubuğu həmişə görünür
 const REASONS=["Printer kağızı tutdu","Rəng səhv çıxdı","Kəsim səhvi","Müştəri faylı səhv","Test çapı","Digər"];
 
 // ---------- Saxlama ----------
@@ -816,7 +816,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.37.0";
+const APP_VERSION="1.38.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1279,6 +1279,10 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     g.group=1;g.recipe=[];g.tiers=[[1,0]];g.ink=0;delete g.src;delete g.src2;delete g.free;delete g.area;delete g.pick;
     [["vf_yarim","Yarım vafli",1],["vf_tam","Tam vafli",2]].forEach(([id,n,pr])=>{
       if(!S.items.some(i=>i.id===id))S.items.push({id,name:n,cat:g.cat,parent:g.id,icon:"🧇",color:g.color||"#b45309",fav:0,ink:0,recipe:[],tiers:[[1,pr]]})})}}
+  // v1.38.0 (sahibinin istəyi): 💼 Xidmət — Poliqrafiyadan çıxıb yuxarıda ayrıca bölmə düyməsi olur; basanda birbaşa "Hansı xidmət?" pəncərəsi açılır (cat.tap)
+  if(!S.mig.xidmetTab){const x=S.items.find(i=>i.id==="pq_xidmet");if(x){S.mig.xidmetTab=1;
+    let c=S.cats.find(c=>c.id==="xidmet");if(!c){c={id:"xidmet",name:"Xidmət",icon:"💼",tap:"pq_xidmet"};S.cats.push(c)}else c.tap="pq_xidmet";
+    x.cat="xidmet";delete x.parent}}
   // v0.88.0 (audit): id-siz zay qeydləri buludda vaxta görə tanınırdı — sayımda eyni anda yazılan iki qeyd bir-birini əzirdi.
   // Hər cihazda eyni id çıxsın deyə id vaxtdan + materialdan qurulur.
   (S.waste||[]).forEach(w=>{if(w&&w.id==null)w.id="w"+w.ts+"_"+(w.mat||"")});
@@ -2178,7 +2182,7 @@ function renderGrid(){
   $("crumb").hidden=!g;
   if(g)$("crumb").innerHTML=`<button class="btn ghost" data-back>← ${esc(cn)}</button><span class="mini" style="background:${esc(g.color)}">${esc(g.icon)} ${esc(g.name)}</span>`;
   const list=g?kids(g.id):S_?searchList():S.items.filter(i=>i.cat===cat&&!i.parent);
-  if(S_&&!list.length){$("grid").innerHTML=`<p class="sub empty-grp${q.trim()?"":" srchint"}">${q.trim()?`“${esc(q)}” üzrə heç nə tapılmadı. Başqa söz yazın, məsələn “a4”, “fincan”, “10x15”.`:"Yuxarıdakı xanaya düymənin adından bir neçə hərf yazın. Məsələn: “surət”, “fincan”, “30x40”. Bütün bölmələrdə axtarılır."}</p>`;return}
+  if(S_&&!list.length){$("grid").innerHTML=`<p class="sub empty-grp${q.trim()?"":" srchint"}">${q.trim()?`“${esc(q)}” üzrə heç nə tapılmadı. Başqa söz yazın, məsələn “a4”, “fincan”, “10x15”.`:"Yuxarıdakı xanaya düymənin adından bir neçə hərf yazın. Məsələn: “surət”, “fincan”, “30x40”. Bütün bölmələrdə axtarılır."}</p>`+(q.trim()?"":`<p class="sub empty-grp pickcat">👆 Yuxarıdan bölmə seçin</p>`);return}
   $("grid").innerHTML=(g&&!list.length&&!editMode?`<p class="sub empty-grp">“${esc(g.name)}” qrupunda hələ düymə yoxdur. Yuxarıda ✏️ Düzəliş basın və “+ Yeni düymə” ilə əlavə edin.</p>`:"")+list.map(it=>{
     const ed=editMode?`<span class="ed"><span role="button" data-act="qedit" data-id="${it.id}" title="Dəyiş">✏️</span><span role="button" data-act="qdel" data-id="${it.id}" title="Sil">${delLabel(it,"Sil?","🗑")}</span></span>`:"";
     if(isGroup(it)){const n=kids(it.id).length;
@@ -4269,6 +4273,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-act]"))return;
   const t=e.target.closest("button");if(!t)return;
   if(editMode&&t.dataset.add)return;
+  if(t.dataset.cat&&!editMode&&S.cats.find(c=>c.id===t.dataset.cat)?.tap&&item(S.cats.find(c=>c.id===t.dataset.cat).tap)){tapItem(S.cats.find(c=>c.id===t.dataset.cat).tap);return} // v1.38.0: 💼 Xidmət tabı birbaşa pəncərəni açır
   if(t.dataset.cat){cat=t.dataset.cat;grp=null;q="";qAdded=null;$("q").value="";$("qClear").hidden=true;renderTabs();renderGrid()}
   else if(t.id==="qClear"){q="";qAdded=null;$("q").value="";$("qClear").hidden=true;renderGrid();$("q").focus()}
   else if(t.dataset.grp){grp=t.dataset.grp;delArm=null;renderGrid()}

@@ -172,7 +172,15 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.click('[data-cat=cap]', { position: { x: 12, y: 12 } });
   const tabNames = await p.locator('#tabs .tab').allTextContents();
   ok(tabNames[0].startsWith('ÇAP') && tabNames[1].startsWith('Poliqrafiya Xidmətləri'), 'ÇAP birinci, Poliqrafiya Xidmətləri onun yanında');
-  ok(tabNames.slice(-4).join('|') === 'Banner / Vinil|Studiya|🖼️ Çərçivə|🛍️ Vitrin' && !tabNames.some(t => /Plotter|Lazer/.test(t)), 'Banner / Vinil, Studiya, 🖼️ Çərçivə, 🛍️ Vitrin sonda; Plotter və Lazer ayrıca bölmə deyil');
+  ok(tabNames.slice(-5).join('|') === 'Banner / Vinil|Studiya|🖼️ Çərçivə|🛍️ Vitrin|💼 Xidmət' && !tabNames.some(t => /Plotter|Lazer/.test(t)), 'Banner / Vinil, Studiya, 🖼️ Çərçivə, 🛍️ Vitrin, 💼 Xidmət sonda; Plotter və Lazer ayrıca bölmə deyil');
+  // v1.38.0: açılışda bölmə seçilmir; 💼 Xidmət tabı birbaşa pəncərəni açır, Poliqrafiyada yoxdur
+  ok(await p.evaluate(() => { const x = item('pq_xidmet'); return x.cat === 'xidmet' && !S.items.some(i => i.cat === 'poli' && i.id === 'pq_xidmet'); }), '💼 Xidmət Poliqrafiyadan çıxıb, öz bölməsindədir');
+  ok(await p.evaluate(() => { grp = null; q = ''; cat = 'search'; renderTabs(); renderGrid(); return cat; }) === 'search' && await p.locator('#tabs .tab.on').count() === 0 && await p.locator('#grid .svc').count() === 0 && (await p.textContent('#grid')).includes('bölmə seçin'), 'açılışda heç bir bölmə seçilməyib, düymələr görünmür');
+  await p.click('#tabs .tab[data-cat=xidmet]');
+  ok(await p.isVisible('#ovM2') && (await p.textContent('#ovM2')).includes('Hansı xidmət'), '💼 Xidmət tabına basanda birbaşa "Hansı xidmət göstərildi?" pəncərəsi açılır');
+  ok(await p.evaluate(() => cat) === 'search', 'Xidmət tabı bölməni dəyişmir');
+  await p.keyboard.press('Escape');
+
   ok(await p.evaluate(() => { const i = S.items.find(x => x.id === 'st_sened'); return i && i.name === 'Sənəd Şəkli' && i.cat === 'studiya'; }), 'Studiya bölməsində "Sənəd Şəkli" düyməsi');
   // v0.42.0: sahibinin özü yaratdığı "Sənəd şəkili Kostyum montaj" və "Digər" (qiymət razılaşma ilə)
   await p.evaluate(() => { S.items.push({ id: 'u_k1', name: 'Sənəd şəkili Kostyum montaj', cat: 'studiya', icon: '⭐', color: '#2563eb', fav: 0, ink: 0, recipe: [], tiers: [[1, 3]] },
