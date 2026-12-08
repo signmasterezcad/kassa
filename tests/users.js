@@ -552,6 +552,11 @@ let n = 0;
     const it = S.items.find(i => i.id === 'a3s_2t'), res = [!!it && it.parent === 'g_a3' && it.tiers[0][1] === 0.8, !!it && it.recipe.some(([m, q]) => mat(m) && /a3/i.test(mat(m).name) && q === 1)];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.a3Iki = 1; else delete S.mig.a3Iki; return res; });
   ok(r.every(Boolean), 'v1.27.0: A3 2 üzlü çap 0.80, 1 vərəq A3 ' + JSON.stringify(r));}
+  { const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials); S.items = S.items.filter(i => i.id !== 'a3s_elan'); delete S.mig.a3Elan;
+    S.materials.push({ id: 'mA3E', name: 'A3 Sadə E', unit: 'vərəq', stock: 100, cost: 0.03, min: 0 }); upgrade();
+    const it = item('a3s_elan'), res = !!it && it.parent === 'g_a3' && it.tiers[0][1] === 1.5 && it.recipe.some(([m, q]) => mat(m) && /a3/i.test(mat(m).name) && q === 1);
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
+  ok(r, 'v1.41.0: A3 Elan hazırlanması 1.50, 1 vərəq A3'); }
   // v1.28.0: DTF (free) + Albom 10x15 6 ₼
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bC = JSON.stringify(S.cats), bMig = !!S.mig.dtfAlbom; delete S.mig.dtfAlbom;
     if (!S.cats.some(c => c.id === 'poli')) S.cats.push({ id: 'poli', name: 'Poliqrafiya Xidmətləri' }); if (!S.cats.some(c => c.id === 'cerceve')) S.cats.push({ id: 'cerceve', name: 'Çərçivə və Satış' });

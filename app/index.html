@@ -818,7 +818,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.40.0";
+const APP_VERSION="1.41.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1078,6 +1078,9 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
   // v1.27.0 (sahibinin istəyi): A3 Sadə qrupuna "A3 2 üzlü çap" 0.80 (1 vərəq A3 — hər açılışdakı A3 qaydası özü qoşur)
   if(!S.mig.a3Iki){const g=S.items.find(i=>i.id==="g_a3");if(g){S.mig.a3Iki=1;if(!S.items.some(i=>i.id==="a3s_2t")){const at=S.items.findIndex(i=>i.id==="a3s_100");
     const it={id:"a3s_2t",name:"A3 2 üzlü çap",cat:g.cat,parent:g.id,icon:"📑",color:g.color||"#1d4ed8",fav:0,ink:0,recipe:[],tiers:[[1,0.8]]};at>=0?S.items.splice(at+1,0,it):S.items.push(it)}}}
+  // v1.41.0 (sahibinin istəyi): A3 Sadə qrupuna "A3 Elan hazırlanması" 1.50 ₼ (1 vərəq A3 — hər açılışdakı A3 qaydası özü qoşur)
+  if(!S.mig.a3Elan){const g=S.items.find(i=>i.id==="g_a3");if(g){S.mig.a3Elan=1;if(!S.items.some(i=>i.id==="a3s_elan")){let at=S.items.findIndex(i=>i.id==="a3s_2t");if(at<0)at=S.items.findIndex(i=>i.id==="a3s_100");
+    const it={id:"a3s_elan",name:"A3 Elan hazırlanması",cat:g.cat,parent:g.id,icon:"📢",color:g.color||"#1d4ed8",fav:0,ink:0,recipe:[],tiers:[[1,1.5]]};at>=0?S.items.splice(at+1,0,it):S.items.push(it)}}}
   // v0.62.0: "Sadə yazı ağ-qara" — 101+ pilləsi (0.05) ləğv, həmişə 0.10 (endirim lazımsa Endirim düyməsi ilə)
   if(!S.mig.a4bwPille){S.mig.a4bwPille=1;const it=S.items.find(i=>i.id==="a4s_bw");if(it)it.tiers=[[1,0.10]]}
   // v0.64.0: Poliqrafiya → Vizit Kart 0.10 + "Konfet Kartı" qrupu (3 qiymət: 0.50, 0.40, 0.80 — adları sahibi dəqiqləşdirəcək)
