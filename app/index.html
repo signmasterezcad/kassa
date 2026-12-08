@@ -478,6 +478,8 @@ h4{margin:6px 0 0;font-size:14px}
 #tabs .tab:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #tabs .tab.add{background:transparent;color:var(--accent);border:2px dashed var(--accent);box-shadow:none}
 #tabs .tab .tx{background:rgba(0,0,0,.3);color:#fff}
+/* v1.40.0 (sahibinin istəyi): telefonda ödəniş hissəsi bir az yığcam */
+@media (max-width:640px){.foot{padding:12px;gap:8px}.total b{font-size:26px}.pay{gap:8px}.pay button,.paydebt{padding:9px;font-size:14px;border-radius:10px}.done{padding:12px;font-size:17px;border-radius:10px}.cancel{padding:11px;font-size:16px;border-radius:10px}}
 @media (max-width:640px){#tabs{gap:6px}#tabs .tab{min-height:42px;padding:8px;font-size:13px;gap:5px}#tabs .tab .ic{font-size:16px}}
 /* v0.55.0: menyu solda, rəngli düymələr (sahibinin istəyi) */
 .side .hbtn{--c:#475569;display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:800;text-align:left;cursor:pointer;
@@ -816,7 +818,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.39.0";
+const APP_VERSION="1.40.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
