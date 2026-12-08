@@ -330,7 +330,7 @@ let n = 0;
     out.mig = ['rb_nagd', 'rb_kart', 'rb_nisye', 'rb_kassapul', 'rb_artiq', 'rb_zay', 'rb_xerc', 'rb_anbarpul', 'rb_menfeet', 'payEdit', 'expBuy', 'expOther', 'expDebt', 'expDel', 'stockMat', 'free', 'kassa', 'upd'].every(k => P[k] === 1) && P._v2 === 1 && !P.exp;
     S.users = S.users.filter(u => u.id !== 'uMig');
     me = { id: 'kz', name: 'Boş Kassir', role: 'kassir', perms: {} }; applyPerms();
-    order = []; tapItem('vit_mal'); out.free = !order.length && $('ovM2').hidden && $('toast').textContent.includes('icazəniz yoxdur');
+    order = []; tapItem('pq_xidmet'); out.free = !order.length && $('ovM2').hidden && $('toast').textContent.includes('icazəniz yoxdur');
     out.kassa = !kzLocked() && $('btnKassa').hidden;
     out.btns = $('btnExp').hidden && $('btnStock').hidden && $('btnRep').hidden;
     me = { id: 'kz', name: 'Boş Kassir', role: 'kassir', perms: { expOther: 1 } }; applyPerms(); openExp();

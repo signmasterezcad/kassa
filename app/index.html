@@ -548,7 +548,7 @@ h4{margin:6px 0 0;font-size:14px}
 <div class="banner edit wrap" id="editbar" hidden><span>✏️ <b>Düzəliş rejimi.</b> Düymənin üstündəki ✏️ ilə dəyişin, 🗑 ilə silin, “+” ilə yenisini əlavə edin. Bölmə üçün də eyni. Bitirəndə “Hazır” basın.</span> <button class="btn sm" data-act="editdone">Hazır</button></div>
 
 <main class="wrap">
-  <section style="min-width:0">
+  <section style="min-width:0" id="mainSec">
     <div class="searchbar" id="searchbar"><input id="q" type="search" placeholder="🔍 Düymə axtar: məs. surət, fincan, 10x15…" autocomplete="off" aria-label="Düymə axtar"><button class="btn ghost sm" id="qClear" hidden>Təmizlə</button></div>
     <div class="tabs" id="tabs"></div>
     <div class="crumb" id="crumb" hidden></div>
@@ -816,7 +816,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.38.0";
+const APP_VERSION="1.39.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1283,6 +1283,9 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
   if(!S.mig.xidmetTab){const x=S.items.find(i=>i.id==="pq_xidmet");if(x){S.mig.xidmetTab=1;
     let c=S.cats.find(c=>c.id==="xidmet");if(!c){c={id:"xidmet",name:"Xidmət",icon:"💼",tap:"pq_xidmet"};S.cats.push(c)}else c.tap="pq_xidmet";
     x.cat="xidmet";delete x.parent}}
+  // v1.39.0 (sahibinin istəyi): 🛍️ Vitrin bölməsi ləğv edildi (bölmə + içindəki düymələr; köhnə satışlar adı ilə qalır)
+  if(!S.mig.vitrinYox){S.mig.vitrinYox=1;const c=S.cats.find(x=>x.id==="vitrin");
+    if(c){S.items=S.items.filter(i=>i.cat!=="vitrin");S.cats=S.cats.filter(x=>x!==c);if(cat==="vitrin")cat="search";if(grp&&!item(grp))grp=null}}
   // v0.88.0 (audit): id-siz zay qeydləri buludda vaxta görə tanınırdı — sayımda eyni anda yazılan iki qeyd bir-birini əzirdi.
   // Hər cihazda eyni id çıxsın deyə id vaxtdan + materialdan qurulur.
   (S.waste||[]).forEach(w=>{if(w&&w.id==null)w.id="w"+w.ts+"_"+(w.mat||"")});
@@ -4269,6 +4272,9 @@ document.addEventListener("click",e=>{
 });
 
 // ---------- Hadisələr ----------
+// v1.39.0 (sahibinin istəyi): düymələrin altındakı boş yerə basanda seçilmiş bölmə (və açıq qrup) ləğv olur
+document.addEventListener("click",e=>{const el=e.target;if(editMode||!(el.id==="mainSec"||(el.tagName==="MAIN"&&e.clientX<$("mainSec").getBoundingClientRect().right)||el.id==="grid"||el.classList?.contains("empty-grp")))return;
+  if(cat==="search"&&!grp)return;cat="search";grp=null;renderTabs();renderGrid()});
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-act]"))return;
   const t=e.target.closest("button");if(!t)return;

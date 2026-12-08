@@ -172,13 +172,18 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.click('[data-cat=cap]', { position: { x: 12, y: 12 } });
   const tabNames = await p.locator('#tabs .tab').allTextContents();
   ok(tabNames[0].startsWith('ÇAP') && tabNames[1].startsWith('Poliqrafiya Xidmətləri'), 'ÇAP birinci, Poliqrafiya Xidmətləri onun yanında');
-  ok(tabNames.slice(-5).join('|') === 'Banner / Vinil|Studiya|🖼️ Çərçivə|🛍️ Vitrin|💼 Xidmət' && !tabNames.some(t => /Plotter|Lazer/.test(t)), 'Banner / Vinil, Studiya, 🖼️ Çərçivə, 🛍️ Vitrin, 💼 Xidmət sonda; Plotter və Lazer ayrıca bölmə deyil');
+  ok(tabNames.slice(-4).join('|') === 'Banner / Vinil|Studiya|🖼️ Çərçivə|💼 Xidmət' && !tabNames.some(t => /Vitrin/.test(t)) && !tabNames.some(t => /Plotter|Lazer/.test(t)), 'Banner / Vinil, Studiya, 🖼️ Çərçivə, 💼 Xidmət sonda, 🛍️ Vitrin yoxdur; Plotter və Lazer ayrıca bölmə deyil');
   // v1.38.0: açılışda bölmə seçilmir; 💼 Xidmət tabı birbaşa pəncərəni açır, Poliqrafiyada yoxdur
   ok(await p.evaluate(() => { const x = item('pq_xidmet'); return x.cat === 'xidmet' && !S.items.some(i => i.cat === 'poli' && i.id === 'pq_xidmet'); }), '💼 Xidmət Poliqrafiyadan çıxıb, öz bölməsindədir');
   ok(await p.evaluate(() => { grp = null; q = ''; cat = 'search'; renderTabs(); renderGrid(); return cat; }) === 'search' && await p.locator('#tabs .tab.on').count() === 0 && await p.locator('#grid .svc').count() === 0 && (await p.textContent('#grid')).includes('bölmə seçin'), 'açılışda heç bir bölmə seçilməyib, düymələr görünmür');
   await p.click('#tabs .tab[data-cat=xidmet]');
   ok(await p.isVisible('#ovM2') && (await p.textContent('#ovM2')).includes('Hansı xidmət'), '💼 Xidmət tabına basanda birbaşa "Hansı xidmət göstərildi?" pəncərəsi açılır');
   ok(await p.evaluate(() => cat) === 'search', 'Xidmət tabı bölməni dəyişmir');
+  await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelectorAll('.ov').forEach(o => o.hidden = true));
+  await p.click('#tabs .tab[data-cat=cap]');
+  ok(await p.locator('#tabs .tab.on').count() === 1 && await p.locator('#grid .svc').count() > 0, 'ÇAP seçildi');
+  { const r = await p.evaluate(() => { const g = $('grid').getBoundingClientRect(), s = $('mainSec').getBoundingClientRect(); return [s.x + s.width - 20, Math.min(s.bottom - 10, g.bottom + 40)]; }); await p.mouse.click(r[0], r[1]); }
+  ok(await p.evaluate(() => cat) === 'search' && await p.locator('#tabs .tab.on').count() === 0 && await p.locator('#grid .svc').count() === 0, 'boş yerə basanda bölmə seçimi ləğv olur');
   await p.keyboard.press('Escape');
 
   ok(await p.evaluate(() => { const i = S.items.find(x => x.id === 'st_sened'); return i && i.name === 'Sənəd Şəkli' && i.cat === 'studiya'; }), 'Studiya bölməsində "Sənəd Şəkli" düyməsi');
@@ -740,13 +745,13 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
     return item('cs_15_21')?.recipe.some(([m, q]) => m === 'mC1521' && q === 1) && !item('cs_13_18')?.recipe.some(([m]) => m === 'mCL'); }), 'anbara "Çərçivə 15x21" yazılanda Çərçivə 15x21 düyməsinə 1 ədəd qoşulur (lazer çərçivə qoşulmur)');
   // v1.0.0: 🛍️ Vitrin malı — qiymət və "nə satıldı" satanda yazılır
   await p.evaluate(() => { document.querySelectorAll('.ov').forEach(o => o.hidden = true); order = []; renderOrder(); });
-  ok(await p.evaluate(() => S.cats.some(c => c.id === 'vitrin') && item('vit_mal')?.free === 1), '🛍️ Vitrin bölməsi və "Vitrin malı" düyməsi');
-  await p.evaluate(() => tapItem('vit_mal'));
-  ok((await p.textContent('#m2Body')).includes('Nə satıldı'), 'pəncərədə "Nə satıldı? (məcburi)"');
+  ok(await p.evaluate(() => !S.cats.some(c => c.id === 'vitrin') && !item('vit_mal')), 'v1.39.0: 🛍️ Vitrin bölməsi ləğv edilib');
+  await p.evaluate(() => tapItem('pq_xidmet'));
+  ok((await p.textContent('#m2Body')).includes('Hansı xidmət'), 'pəncərədə "Hansı xidmət göstərildi? (məcburi)"');
   await p.fill('#m2_tot', '12'); await p.dispatchEvent('#m2_tot', 'input'); await p.click('#ovM2 [data-m2=add]').catch(() => {}); await p.evaluate(() => addM2());
   ok(await p.evaluate(() => !order.length), 'nə satıldığı yazılmayanda əlavə olunmur');
   await p.fill('#m2_note', 'taxta çərçivə 20x30'); await p.dispatchEvent('#m2_note', 'input'); await p.evaluate(() => addM2());
-  ok(await p.evaluate(() => order.length === 1 && order[0].note === 'taxta çərçivə 20x30' && Math.abs(order[0].cp - 12) < 1e-9), 'Vitrin malı — taxta çərçivə 20x30, 12 ₼ sifarişdə');
+  ok(await p.evaluate(() => order.length === 1 && order[0].note === 'taxta çərçivə 20x30' && Math.abs(order[0].cp - 12) < 1e-9), 'Xidmət — qeyd + 12 ₼ sifarişdə');
   await p.evaluate(() => { order = []; renderOrder(); });
   // v1.1.0: 👥 İşçi faizi (admin)
   await p.evaluate(() => { document.querySelectorAll('.ov').forEach(o => o.hidden = true);
