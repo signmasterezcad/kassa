@@ -254,7 +254,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.click('#btnClear'); await p.click('[data-add=ks_tel]');
   ok((await p.textContent('#total')).startsWith('0.30'), 'Telefondan sənəd surəti: 0.30');
   await p.click('#btnClear'); await p.click('[data-back]');
-  ok(await p.locator('#grid .svc.grpt').count() === 4 && (await p.locator('#grid .svc.grpt .nm').allTextContents()).pop() === 'Sənəd Surəti (Kserokopiya)' && await p.locator('[data-add=a4bw],[data-add=a4c],[data-add=a4qc]').count() === 0, 'ÇAP: 4 qrup (A4 Sadə, A3 Sadə, Foto, Sənəd Surəti), köhnə 3 düymə silinib');
+  ok(await p.locator('#grid .svc.grpt').count() === 5 && (await p.locator('#grid .svc.grpt .nm').allTextContents()).join('|').endsWith('Sənəd Surəti (Kserokopiya)|Vafli') && await p.locator('[data-add=a4bw],[data-add=a4c],[data-add=a4qc]').count() === 0, 'ÇAP: 4 qrup (A4 Sadə, A3 Sadə, Foto, Sənəd Surəti), köhnə 3 düymə silinib');
   await p.click('[data-grp=g_foto]');
   ok((await p.locator('#grid [data-add] .nm').allTextContents()).join('|') === '10x15|13x18|15x21|20x25|21x30|25x30|25x38|30x40|30x42|30x45|A4 120 qram|A4 Sticker', 'Foto Kağızlar: 10 ölçü + A4 120 qram + A4 Sticker');
   await p.click('[data-add=fk_1015]');
@@ -702,12 +702,13 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
     return it.recipe.some(([m, q]) => m === 'mLam' && q === 1) && !item('g_lamA3').recipe.some(([m]) => m === 'mLam'); }), 'yeni "Laminasiya" materialı → Laminasiya A4 reseptinə 1 ədəd (A3-ə yox)');
   // v0.96.0: Vafli, çay pulu, laminasiya seçimi, pəncərə kənara basanda bağlanmır
   await p.evaluate(() => document.querySelectorAll('.ov').forEach(o => o.hidden = true));
-  ok(await p.evaluate(() => { const v = item('cap_vafli'); return v && v.name === 'Vafli' && v.tiers[0][1] === 2 && !v.parent; }), 'ÇAP → 🧇 Vafli 2 ₼');
+  ok(await p.evaluate(() => { const v = item('cap_vafli'), a = item('vf_yarim'), b = item('vf_tam'); return v && v.group && a.parent === 'cap_vafli' && b.parent === 'cap_vafli' && a.tiers[0][1] === 1 && b.tiers[0][1] === 2 && !a.recipe.length && !b.recipe.length && a.cat === v.cat; }), 'ÇAP → 🧇 Vafli qrupu: Yarım 1 ₼ / Tam 2 ₼, anbarsız');
   await p.click('#btnRep'); await p.mouse.click(5, 5);
   ok(await p.isVisible('#ovRep'), 'pəncərənin kənarına basanda bağlanmır');
   await p.click('#ovRep [data-close]');
   await p.evaluate(() => { order = []; renderOrder(); });
-  await p.fill('#q', 'vafli'); await p.press('#q', 'Enter'); await p.click('#qClear');
+  { const r = await p.evaluate(() => { cat = item('cap_vafli').cat; grp = null; q = ''; renderGrid(); const b = document.querySelector('#grid [data-grp=cap_vafli]'); if (!b) return 'düymə yoxdur'; b.click(); const ids = [...document.querySelectorAll('#grid [data-add]')].map(x => x.dataset.add); const ok1 = ids.includes('vf_yarim') && ids.includes('vf_tam'); const n0 = order.length; document.querySelector('#grid [data-add=vf_yarim]').click(); const o = order.at(-1); const res = ok1 && order.length === n0 + 1 && o.id === 'vf_yarim' && lineUnit(o) === 1; order = []; grp = null; renderOrder(); renderGrid(); return res; }); ok(r === true, '🧇 Vafli basanda Yarım / Tam soruşulur, Yarım → 1 ₼ ' + r); }
+  await p.fill('#q', 'tam vafli'); await p.press('#q', 'Enter'); await p.click('#qClear');
   await p.click('#btnTip'); await p.fill('#tp_g', '3'); await p.dispatchEvent('#tp_g', 'input');
   ok((await p.textContent('#tp_live')).includes('1.00'), 'çay pulu: 2.00 cəm, 3 verdi → 1.00');
   await p.click('[data-tp=ok]');
@@ -718,7 +719,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   await p.click('#btnRep'); await p.evaluate(() => repGo('kassapul')); await p.click('[data-rr=today]');
   ok((await p.textContent('.kassa')).includes('Artıq ödəmə'), 'kassa hesabında + 🪙 Artıq ödəmə sətri');
   await p.evaluate(() => repGo('artiq'));
-  { const t = await p.textContent('#rbody'); ok(t.includes('Kassirlər üzrə') && t.includes('Günlər üzrə') && t.includes('Aylar üzrə') && t.includes('Vafli') && t.includes('1.00'), 'Hesabat → 🪙 Artıq ödəmə: kassir, gün, ay, xidmət (Vafli) üzrə'); }
+  { const t = await p.textContent('#rbody'); ok(t.includes('Kassirlər üzrə') && t.includes('Günlər üzrə') && t.includes('Aylar üzrə') && t.includes('Tam vafli') && t.includes('1.00'), 'Hesabat → 🪙 Artıq ödəmə: kassir, gün, ay, xidmət (Vafli) üzrə'); }
   { const b0 = await p.evaluate(() => { const r = document.querySelector('#ovRep .modal').getBoundingClientRect(); return [r.x, r.y]; });
     const hb = await p.locator('#ovRep .mh h3').boundingBox(); await p.mouse.move(hb.x + 5, hb.y + 5); await p.mouse.down(); await p.mouse.move(hb.x - 95, hb.y + 45, { steps: 5 }); await p.mouse.up();
     const b1 = await p.evaluate(() => { const r = document.querySelector('#ovRep .modal').getBoundingClientRect(); return [r.x, r.y]; });

@@ -325,6 +325,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   Hövsanda ikinci mal yaranmışdı (Mida → Hövsan "25 paçka" = əslində 25 vərəq, 0.27 ₼). (2) Standart çərçivələr → **Çərçivə 50x70 (Qara hamar nazik) 15 ₼** `cs_50_70` (`S.mig.cer5070`, 30x45-dən sonra),
   anbardakı "50x70 Çərçivə…" ölçü qaydası ilə qoşulur. (3) **Konfet Kartı 0.40** `kk_040` → hər açılışda bu şöbənin 10x15 foto kağızından 1 vərəq (polaroid qaydası).
   Sahibinə: Leyla faizini görmək üçün Ayarlar → Kassirlər → Leyla → "👥 % Öz faizini görmək" (`myComm`) işarələnməlidir; Hövsanda 15x21 foto kağızı (−17, maya 0) və A3 (−16) sayılmalıdır.
+- **v1.37.0 (sahibinin istəyi, `S.mig.vafliQrup`):** ÇAP → 🧇 **Vafli** (`cap_vafli`) qrupa çevrildi (id eyni, köhnə satışlar qalır): basanda **Yarım vafli 1 ₼** `vf_yarim` / **Tam vafli 2 ₼** `vf_tam`; resept yoxdur (vaflini müştəri gətirir, anbardan heç nə silinmir).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
