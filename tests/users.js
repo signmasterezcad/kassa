@@ -573,6 +573,7 @@ let n = 0;
     const res = [!!a && a.tiers[0][1] === 4 && a.cat === 'cerceve', !!a && a.recipe.some(([m]) => m === 'mHed')];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); S.cats = JSON.parse(bC); if (bMig) S.mig.hedefQutu = 1; else delete S.mig.hedefQutu; return res; });
   ok(r.every(Boolean), 'v1.29.0: Hədəf qutusu 4 ₼ ' + JSON.stringify(r));}
+  ok(await p.evaluate(() => { const a = item('cer_hedef5'); return !!a && a.tiers[0][1] === 5 && a.cat === 'cerceve' && !a.parent && S.items.findIndex(i => i.id === 'cer_hedef5') === S.items.findIndex(i => i.id === 'cer_hedef') + 1; }), 'v1.42.0: Hədəf qutusu 5 ₼ (4 ₼-lıqdan sonra)');
   // v1.30.0: Satış tarixçəsində cəm qutuları yalnız admin
   {const r = await p.evaluate(() => { const bMe = me;
     me = { id: 'kT', name: 'Test kassir', role: 'kassir', perms: { hist: 1 } }; openHist(); hFrom = hTo = ''; renderHist();

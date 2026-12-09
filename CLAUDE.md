@@ -330,6 +330,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.39.0 (sahibinin istəyi):** (1) 🛍️ **Vitrin** bölməsi ləğv edildi (`S.mig.vitrinYox`: bölmə + `vit_mal` silinir; köhnə satışlar adı ilə qalır). (2) Satış ekranında düymələrin altındakı **boş yerə** (`#mainSec`, `#grid`, `.empty-grp` — düymə yox) basanda seçilmiş bölmə və açıq qrup ləğv olur (`cat="search"`), düzəliş rejimində yox.
 - **v1.40.0 (sahibinin istəyi, telefon şəkli):** ≤640px ekranda "Cari sifariş"in ödəniş hissəsi bir az yığcam (`.foot` padding/gap, Cəmi 26px, Nağd/Kart/Nisyə 9px 14px, Ödənildi 17px, Ləğv 16px).
 - **v1.41.0 (sahibinin istəyi):** A3 Sadə qrupuna (`g_a3`) **📢 A3 Elan hazırlanması 1.50 ₼** `a3s_elan` (`S.mig.a3Elan`, A3 2 üzlü çapdan sonra); resepti v1.14.0 qaydası ilə hər açılışda 1 vərəq A3.
+- **v1.42.0 (sahibinin istəyi, `S.mig.hedef5`):** Çərçivə və Satış → 🎁 **Hədəf qutusu 5 ₼** `cer_hedef5` (köhnə `cer_hedef` 4 ₼-dan sonra); resept boşdur — hansı anbar malı silinəcəyini sahibi deməyib (v1.29.0 "hədəf qutu" qaydası yalnız `cer_hedef`-ə qoşur).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
