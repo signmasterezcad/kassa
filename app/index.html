@@ -94,6 +94,77 @@ details.rsec[open]{padding-bottom:10px}
 [data-skin=xett] .svc:not(.addtile){background:var(--panel)!important;color:color-mix(in srgb,var(--c) 70%,var(--fg))!important;border:2px solid color-mix(in srgb,var(--c) 55%,var(--panel));box-shadow:none}
 [data-skin=xett] .svc .pr{color:var(--fg)}[data-skin=xett] .svc.grpt .pr{background:none}
 #tabs[data-skin=xett] .tab,#sideNav[data-skin=xett] .hbtn{background:var(--panel)!important;color:color-mix(in srgb,var(--c) 70%,var(--fg))!important;border:2px solid color-mix(in srgb,var(--c) 55%,var(--panel))}
+/* v1.43.0 yeni temalar */
+/* qaranlıq fonlu temalarda boş yazı və "Yeni düymə" ağ */
+#grid:is([data-skin=neon],[data-skin=qizil],[data-skin=qis],[data-skin=deniz],[data-skin=taxta]) .empty-grp{color:#fff}
+#grid:is([data-skin=neon],[data-skin=qizil],[data-skin=qis],[data-skin=deniz],[data-skin=taxta]) .svc.addtile{color:#fff;border-color:rgba(255,255,255,.6)}
+/* neon */
+#grid[data-skin=neon],.skp[data-skin=neon]{background:#0b0f1a;padding:12px;border-radius:16px}
+[data-skin=neon] .svc:not(.addtile){background:#111827!important;color:#fff!important;border:2px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 75%,transparent),inset 0 0 10px color-mix(in srgb,var(--c) 35%,transparent)}
+[data-skin=neon] .svc .nm{text-shadow:0 0 8px color-mix(in srgb,var(--c) 80%,transparent)}
+[data-skin=neon] .svc .pr,[data-skin=neon] .svc.grpt .pr{color:color-mix(in srgb,var(--c) 45%,#fff);background:none}
+#tabs[data-skin=neon] .tab,#sideNav[data-skin=neon] .hbtn{background:#111827!important;color:#fff!important;border:2px solid var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
+/* taxta */
+#grid[data-skin=taxta],.skp[data-skin=taxta]{background:repeating-linear-gradient(90deg,#6b4423 0 3px,#7a5030 3px 40px,#704827 40px 43px,#83593a 43px 90px);padding:12px;border-radius:16px}
+[data-skin=taxta] .svc:not(.addtile){background:#fbf3e4!important;color:#4a2e14!important;border:2px solid #c8a26b;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+[data-skin=taxta] .svc .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,#fbf3e4)}
+[data-skin=taxta] .svc .pr,[data-skin=taxta] .svc.grpt .pr{background:#8b5a2b;color:#fff;border-radius:999px;padding:1px 10px}
+#tabs[data-skin=taxta] .tab,#sideNav[data-skin=taxta] .hbtn{background:#fbf3e4!important;color:#4a2e14!important;border:2px solid #c8a26b}
+#tabs[data-skin=taxta] .tab{border-bottom:5px solid var(--c)}#sideNav[data-skin=taxta] .hbtn{border-left:5px solid var(--c)}
+/* bahar (yumşaq pastel) */
+[data-skin=bahar] .svc:not(.addtile){color:#4b3a52!important;border:1px solid rgba(0,0,0,.06);box-shadow:0 2px 6px rgba(0,0,0,.06);border-radius:20px}
+[data-skin=bahar] .svc:nth-child(4n+1):not(.addtile){background:#fde2ea!important}[data-skin=bahar] .svc:nth-child(4n+2):not(.addtile){background:#ece4fb!important}
+[data-skin=bahar] .svc:nth-child(4n+3):not(.addtile){background:#dcf5ea!important}[data-skin=bahar] .svc:nth-child(4n+4):not(.addtile){background:#ffe9d6!important}
+[data-skin=bahar] .svc .pr,[data-skin=bahar] .svc.grpt .pr{background:rgba(255,255,255,.7);color:#4b3a52;border-radius:999px;padding:1px 10px}
+#tabs[data-skin=bahar] .tab,#sideNav[data-skin=bahar] .hbtn{color:#4b3a52!important;border-radius:16px}
+#tabs[data-skin=bahar] .tab:nth-child(4n+1),#sideNav[data-skin=bahar] .hbtn:nth-child(4n+1){background:#fde2ea!important}#tabs[data-skin=bahar] .tab:nth-child(4n+2),#sideNav[data-skin=bahar] .hbtn:nth-child(4n+2){background:#ece4fb!important}
+#tabs[data-skin=bahar] .tab:nth-child(4n+3),#sideNav[data-skin=bahar] .hbtn:nth-child(4n+3){background:#dcf5ea!important}#tabs[data-skin=bahar] .tab:nth-child(4n+4),#sideNav[data-skin=bahar] .hbtn:nth-child(4n+4){background:#ffe9d6!important}
+/* düz rəng (flat) */
+[data-skin=flat] .svc:not(.addtile){background:var(--c)!important;color:#fff!important;border-radius:4px;box-shadow:none}
+[data-skin=flat] .svc .nm{font-size:21px}[data-skin=flat] .svc.grpt .pr{background:rgba(0,0,0,.18)}
+#tabs[data-skin=flat] .tab,#sideNav[data-skin=flat] .hbtn{background:var(--c)!important;color:#fff!important;border-radius:4px;box-shadow:none}
+/* siyahı */
+#grid[data-skin=siyahi]{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}.skp[data-skin=siyahi].grid{grid-template-columns:1fr;gap:6px}
+[data-skin=siyahi] .svc{grid-template-columns:46px 1fr auto;justify-items:start;align-items:center;text-align:left;min-height:58px;padding:8px 14px;column-gap:12px;row-gap:0}
+[data-skin=siyahi] .svc:not(.addtile){background:var(--panel)!important;color:var(--fg)!important;border:1px solid var(--line);border-left:7px solid var(--c);border-radius:10px;box-shadow:none}
+[data-skin=siyahi] .svc .ic{grid-row:1/span 2;font-size:28px;justify-self:center}
+[data-skin=siyahi] .svc .nm{grid-column:2;font-size:18px}
+[data-skin=siyahi] .svc .pr{grid-column:3;grid-row:1/span 2;background:color-mix(in srgb,var(--c) 15%,var(--panel));color:color-mix(in srgb,var(--c) 70%,var(--fg));border-radius:999px;padding:3px 12px;white-space:nowrap}
+[data-skin=siyahi] .svc .tier{grid-column:2;font-size:12px}
+[data-skin=siyahi] .svc .cnt{position:static;grid-column:3;grid-row:1}
+.skp[data-skin=siyahi] .svc{min-height:44px;padding:6px 12px}
+/* iri düymələr */
+#grid[data-skin=iri]{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+[data-skin=iri] .svc{min-height:170px;padding:20px 12px}[data-skin=iri] .svc .ic{font-size:50px}[data-skin=iri] .svc .nm{font-size:25px}[data-skin=iri] .svc .pr{font-size:21px}
+#tabs[data-skin=iri] .tab{font-size:19px;padding:14px 12px}
+.skp[data-skin=iri] .svc{min-height:120px}.skp[data-skin=iri] .svc .nm{font-size:18px}.skp[data-skin=iri] .svc .ic{font-size:36px}
+@media(max-width:640px){#grid[data-skin=iri]{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}[data-skin=iri] .svc{min-height:130px}[data-skin=iri] .svc .nm{font-size:20px}}
+/* qara-qızıl */
+#grid[data-skin=qizil],.skp[data-skin=qizil]{background:#0c0c0c;padding:12px;border-radius:16px}
+[data-skin=qizil] .svc:not(.addtile){background:linear-gradient(180deg,#1c1c1c,#0d0d0d)!important;color:#e8c872!important;border:1px solid #b8913a;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+[data-skin=qizil] .svc .pr,[data-skin=qizil] .svc.grpt .pr{color:#0c0c0c;background:linear-gradient(180deg,#f5d98a,#c9a043);border-radius:999px;padding:1px 10px}
+#tabs[data-skin=qizil] .tab,#sideNav[data-skin=qizil] .hbtn{background:#141414!important;color:#e8c872!important;border:1px solid #b8913a}
+/* dəniz */
+#grid[data-skin=deniz],.skp[data-skin=deniz]{background:linear-gradient(160deg,#0e7490,#1e3a8a);padding:12px;border-radius:16px}
+[data-skin=deniz] .svc:not(.addtile){background:linear-gradient(160deg,#ecfeff,#bdeef5)!important;color:#0b4f6c!important;border:1px solid #7dd3e0;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+[data-skin=deniz] .svc .pr,[data-skin=deniz] .svc.grpt .pr{background:#0e7490;color:#fff;border-radius:999px;padding:1px 10px}
+#tabs[data-skin=deniz] .tab,#sideNav[data-skin=deniz] .hbtn{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 25%,#0891b2),color-mix(in srgb,var(--c) 25%,#1d4ed8))!important;color:#fff!important}
+/* konfet */
+[data-skin=konfet] .svc:not(.addtile){background:linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 45%,#ec4899))!important;color:#fff!important;border-radius:24px;box-shadow:0 4px 10px color-mix(in srgb,var(--c) 30%,transparent)}
+[data-skin=konfet] .svc .pr,[data-skin=konfet] .svc.grpt .pr{background:rgba(255,255,255,.28);border-radius:999px;padding:1px 10px}
+#tabs[data-skin=konfet] .tab,#sideNav[data-skin=konfet] .hbtn{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 45%,#ec4899))!important;color:#fff!important;border-radius:18px}
+/* 🎄 Yeni il (basanda qar yağır) */
+#grid[data-skin=qis],.skp[data-skin=qis]{background:radial-gradient(#fff 1px,transparent 1.6px) 0 0/26px 26px,radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.6px) 13px 13px/26px 26px,linear-gradient(180deg,#0b1d3a,#123a6b);padding:12px;border-radius:16px}
+[data-skin=qis] .svc:not(.addtile){background:rgba(255,255,255,.94)!important;color:#0b1d3a!important;border-top:6px solid #c8102e;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+[data-skin=qis] .svc:nth-child(even):not(.addtile){border-top-color:#15803d}
+[data-skin=qis] .svc:not(.addtile)::after{content:"❄";position:absolute;bottom:6px;right:9px;font-size:14px;color:#5b8fd6;opacity:.6}
+[data-skin=qis] .svc .pr,[data-skin=qis] .svc.grpt .pr{background:#c8102e;color:#fff;border-radius:999px;padding:1px 10px}
+[data-skin=qis] .svc:nth-child(even) .pr{background:#15803d}
+#tabs[data-skin=qis] .tab{background:#c8102e!important;color:#fff!important}#tabs[data-skin=qis] .tab:nth-child(even){background:#15803d!important}
+#sideNav[data-skin=qis] .hbtn{background:#123a6b!important;color:#fff!important;border-left:5px solid #c8102e}#sideNav[data-skin=qis] .hbtn:nth-child(even){border-left-color:#15803d}
+.snowfx{position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden}
+.snowfx i{position:absolute;top:-24px;color:#fff;text-shadow:0 0 3px rgba(80,120,190,.9);font-style:normal;animation:snowfall linear forwards}
+@keyframes snowfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--sx),52vh) rotate(180deg)}100%{transform:translate(0,108vh) rotate(360deg);opacity:.2}}
 </style>
 <script>/* v0.73.0: ☀️/🌙 mövzu — açılmamışdan qabaq tətbiq olunur ki, ekran yanıb-sönməsin */try{const t=localStorage.getItem("kassa.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
@@ -818,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.42.0";
+const APP_VERSION="1.43.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -4457,10 +4528,25 @@ const SKINS=[["klassik","🎨 Klassik (pastel)","Hazırkı görünüş: açıq r
   ["app","📱 Tətbiq ikonları","Telefondakı tətbiqlər kimi: rəngli yumru ikon, altında ad."],
   ["parlaq","🌈 Parlaq","Dolğun rəngli düymələr, ağ yazı. Canlı və diqqət çəkən."],
   ["suse","💎 Şüşə","Rəngli fon üzərində şəffaf şüşə düymələr. Ən dəbli görünüş."],
-  ["xett","▢ Çərçivəli (minimal)","Sadə fon, rəngli kənar xətt. Ən yüngül və sakit."]];
+  ["xett","▢ Çərçivəli (minimal)","Sadə fon, rəngli kənar xətt. Ən yüngül və sakit."],
+  ["qis","🎄 Yeni il","Qış gecəsi fonu, qırmızı-yaşıl bəzək. Düyməyə basanda narın qar yağır ❄"],
+  ["neon","🌙 Gecə neonu","Tünd fon, düymələrin kənarı neon kimi işıqlanır."],
+  ["taxta","🪵 Taxta","Taxta fon, bej düymələr — isti, atelye havası."],
+  ["bahar","🌸 Bahar (yumşaq pastel)","Çəhrayı, yasəmən, nanə, şaftalı — çox yumşaq rənglər."],
+  ["flat","🧊 Düz rəng","Kölgəsiz, düz rəngli kvadrat düymələr, iri yazı."],
+  ["siyahi","📋 Siyahı","Düymələr sətir-sətir: solda ikon, sağda qiymət. Çox düymə olan bölmələrdə rahatdır."],
+  ["iri","🔲 İri düymələr","Düymələr və yazılar 1.5 dəfə böyük — toxunmatik ekran və uzaqdan baxmaq üçün."],
+  ["qizil","🖤 Qara-qızıl","Qara fon, qızılı yazı və kənar — premium görünüş."],
+  ["deniz","🌊 Dəniz","Göy-firuzəyi fon, açıq su rəngli düymələr — sakit."],
+  ["konfet","🍬 Konfet","Hər düymədə iki rəng qarışığı, yumru künclər — şən görünüş."]];
 function curSkin(){let k="klassik";try{k=localStorage.getItem("kassa.skin")||"klassik"}catch(e){}return SKINS.some(x=>x[0]===k)?k:"klassik"}
 function applySkin(){const k=curSkin();["grid","tabs","sideNav"].forEach(id=>{const el=$(id);if(el)el.setAttribute("data-skin",k)})}
-function setSkin(k){try{localStorage.setItem("kassa.skin",k)}catch(e){}applySkin()}
+function setSkin(k){try{localStorage.setItem("kassa.skin",k)}catch(e){}applySkin();if(k==="qis")snowFx()}
+// v1.43.0 🎄 Yeni il teması: düyməyə / bölməyə basanda narın qar yağır (ekranın üstündə, kliklərə mane olmur)
+function snowFx(){if(document.querySelectorAll(".snowfx").length>2)return;const box=document.createElement("div");box.className="snowfx";
+  let h="";for(let i=0;i<38;i++){const d=2.6+Math.random()*2.6;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${(7+Math.random()*11).toFixed(0)}px;--sx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${d.toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s;opacity:${(.55+Math.random()*.45).toFixed(2)}">${Math.random()<.6?"❄":"•"}</i>`}
+  box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),6500)}
+document.addEventListener("pointerdown",e=>{if(curSkin()==="qis"&&e.target.closest?.("#grid .svc,#tabs .tab"))snowFx()},true);
 function renderSkins(){const cur=curSkin(),demo=[["📷","#0f766e","Fotosessiya","📂 4 düymə",1],["🪪","#2563eb","Sənəd Şəkli","3.00 ₼"],["☕","#be123c","Fincan Sadə","8.00 ₼"]];
   return `<p class="sub">Satış ekranındakı düymələrin, bölmələrin və sol menyunun görünüşünü seçin. Məlumata heç nə olmur — yalnız görünüş dəyişir. Seçim <b>bu kompüterdə</b> yadda qalır (hər kompüterdə ayrıca seçmək olar). Ağ və qara rejimdə işləyir.</p>
   <div class="skins">${SKINS.map(([k,n,d])=>`<div class="skcard${k===cur?" on":""}"><div class="skh"><b>${n}</b>${k===cur?'<span class="pill ok">✓ Seçilib</span>':`<button class="btn sm" data-act="skin" data-k="${k}">Seç</button>`}</div>

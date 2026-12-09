@@ -546,6 +546,12 @@ let n = 0;
     const ok2 = curSkin() === 'lent' && $('grid').dataset.skin === 'lent' && $('tabs').dataset.skin === 'lent' && $('sideNav').dataset.skin === 'lent';
     setSkin('klassik'); document.querySelectorAll('.ov').forEach(o => o.hidden = true); return [ok1, n === SKINS.length, ok2, $('grid').dataset.skin === 'klassik']; });
   ok(r.every(Boolean), 'v1.26.0: 🎨 Tema seçimi işləyir ' + JSON.stringify(r));}
+  // v1.43.0: 10 yeni tema + 🎄 Yeni il — basanda qar yağır
+  {const r = await p.evaluate(() => { const ks = SKINS.map(x => x[0]); const has = ['qis','neon','taxta','bahar','flat','siyahi','iri','qizil','deniz','konfet'].every(k => ks.includes(k));
+    document.querySelectorAll('.snowfx').forEach(x => x.remove()); setSkin('qis'); const s1 = document.querySelectorAll('.snowfx i').length;
+    setSkin('neon'); const sameSnow = document.querySelectorAll('.snowfx').length; document.querySelectorAll('.snowfx').forEach(x => x.remove()); setSkin('klassik');
+    return [has, SKINS.length === 17, s1 > 20, sameSnow === 1, document.querySelectorAll('.snowfx').length === 0]; });
+  ok(r.every(Boolean), 'v1.43.0: yeni temalar + Yeni il qarı ' + JSON.stringify(r));}
   // v1.27.0: A3 Sadə → A3 2 üzlü çap 0.80 + A3 kağızı reseptdə
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.a3Iki; delete S.mig.a3Iki;
     S.items = S.items.filter(i => i.id !== 'a3s_2t'); S.materials.push({ id: 'mA3T', name: 'A3 Sadə T', unit: 'vərəq', stock: 100, cost: 0.03, min: 0 }); upgrade();
