@@ -340,6 +340,7 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   `%APPDATA%\KASSA\pdf-profil` (açıq Edge-ə qarışmır), fayl **Sənədlər\KASSA-PDF\<ad>.pdf** (`documentsDir()` SHGetKnownFolderPath, eyni ad → "(2)"), sonra standart proqramla açılır; fonda işləyir, bitəndə `window.pdfDone(id,yol,xəta)`.
   JS `makePdf`: NATIVE + `erpPdf` → bütün `<style>` + `<base href>` + `#pdfArea` HTML-i göndərir (`@media print` qaydaları işləyir); xəta / Edge yoxdursa köhnə `window.print()` (toast: "Ləğv et" ilə bağlayın). Telefon/brauzer dəyişmədi.
   Sınaq: `go test` (`KASSA_PDF_BROWSER=<chrome>` ilə real PDF), `tests/native.js` 7-ci hissə. Windows-da real yoxlanmayıb (MessageBox, Edge yolu).
+- **v1.45.0 (sahibinin istəyi):** 📄 **PDF yalnız admin** — Satış Tarixçəsindəki `#histPdf` (`renderHist`) və Hesabatdakı `#btnPdf` (`renderRep`) kassirdə gizli; `[data-pdf]` klik işləyicisi də `isAdmin()` yoxlayır.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

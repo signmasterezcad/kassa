@@ -552,6 +552,12 @@ let n = 0;
     setSkin('neon'); const sameSnow = document.querySelectorAll('.snowfx').length; document.querySelectorAll('.snowfx').forEach(x => x.remove()); setSkin('klassik');
     return [has, SKINS.length === 17, s1 > 20, sameSnow === 1, document.querySelectorAll('.snowfx').length === 0]; });
   ok(r.every(Boolean), 'v1.43.0: yeni temalar + Yeni il qarı ' + JSON.stringify(r));}
+  // v1.45.0: 📄 PDF yalnız admin — kassir nə Tarixçədə, nə Hesabatda görmür
+  {const r = await p.evaluate(() => { const bMe = me; const vis = () => { openHist(); const h = !$('histPdf').hidden; document.querySelectorAll('.ov').forEach(o => o.hidden = true);
+      mode = 'rep'; renderRep(); const b = !$('btnPdf').hidden; $('ovRep').hidden = true; mode = 'sale'; return [h, b]; };
+    const a = vis(); me = { id: 'tK', name: 'TK', role: 'kassir', perms: { hist: 1, reports: 1 } }; const k = vis(); me = bMe; renderHeader();
+    return [a[0], a[1], !k[0], !k[1]]; });
+  ok(r.every(Boolean), 'v1.45.0: PDF yalnız admin ' + JSON.stringify(r));}
   // v1.27.0: A3 Sadə → A3 2 üzlü çap 0.80 + A3 kağızı reseptdə
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.a3Iki; delete S.mig.a3Iki;
     S.items = S.items.filter(i => i.id !== 'a3s_2t'); S.materials.push({ id: 'mA3T', name: 'A3 Sadə T', unit: 'vərəq', stock: 100, cost: 0.03, min: 0 }); upgrade();
