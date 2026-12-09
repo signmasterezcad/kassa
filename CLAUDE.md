@@ -334,6 +334,12 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.43.0 (sahibinin istəyi: "temanı artır" + Yeni il):** `SKINS`-ə 10 tema (cəmi 17): 🎄 `qis` Yeni il (gecə fonu + statik qar nöqtələri, qırmızı/yaşıl bəzək; **düyməyə və ya bölməyə basanda narın qar yağır** —
   `snowFx()`, `.snowfx` (pointer-events:none, 6.5 san.-dən sonra silinir, eyni anda ən çox 3), qlobal `pointerdown` yalnız `curSkin()==="qis"`; temanı seçəndə də), `neon`, `taxta`, `bahar` (nth-child pastel), `flat`,
   `siyahi` (düymələr sətir-sətir), `iri` (1.5× böyük, telefonda 150px), `qizil` (qara-qızıl), `deniz`, `konfet`. Tünd fonlu temalarda `.empty-grp` və `addtile` ağ. Sahibi kassa açılışının sadələşdirilməsini (dözüm həddi, məcburi qeydsiz) **hələ istəmədi** — "deyəndə".
+- **v1.44.0 (sahibinin şikayəti: PDF basanda çap pəncərəsi açılır, X-a basanda bütün proqram bağlanır):** səbəb — WebView2-də çap önizləməsi KASSA pəncərəsinin üstünü örtür, öz X-i yoxdur, yuxarıdakı X KASSA-nındır.
+  (1) **Başladıcı: X / Alt+F4 → "KASSA proqramını bağlamaq istəyirsiniz?"** (`winui_windows.go` `guardClose`: pəncərə alt-sinifləşdirilir, `WM_CLOSE`-da MessageBox Bəli/Xeyr, standart **Xeyr** — Enter ödəniş üçün işlənir).
+  Yeniləmə `Stop-Process -Force` ilə bağlayır — suala düşmür. (2) **PDF çap pəncərəsiz:** `erpPdf(id,html,name)` (`pdf.go` `buildPdf`) — kompüterdəki **Edge/Chrome headless** `--print-to-pdf` ilə, ayrıca profil
+  `%APPDATA%\KASSA\pdf-profil` (açıq Edge-ə qarışmır), fayl **Sənədlər\KASSA-PDF\<ad>.pdf** (`documentsDir()` SHGetKnownFolderPath, eyni ad → "(2)"), sonra standart proqramla açılır; fonda işləyir, bitəndə `window.pdfDone(id,yol,xəta)`.
+  JS `makePdf`: NATIVE + `erpPdf` → bütün `<style>` + `<base href>` + `#pdfArea` HTML-i göndərir (`@media print` qaydaları işləyir); xəta / Edge yoxdursa köhnə `window.print()` (toast: "Ləğv et" ilə bağlayın). Telefon/brauzer dəyişmədi.
+  Sınaq: `go test` (`KASSA_PDF_BROWSER=<chrome>` ilə real PDF), `tests/native.js` 7-ci hissə. Windows-da real yoxlanmayıb (MessageBox, Edge yolu).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

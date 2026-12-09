@@ -75,6 +75,26 @@ let clock = 0;
   await p.click('#btnZay'); await p.click('#zSave'); await p.waitForTimeout(200);
   ok(fs.data === '{xarab', 'xarab fayl, nüsxə yoxdur: fayl üzərinə yazılmır');
 
+  // 7) v1.44.0: 📄 PDF — exe-də çap pəncərəsi açılmır, HTML erpPdf-ə gedir; Edge yoxdursa çap pəncərəsi (ehtiyat yol)
+  {await p.close(); fs.data = ''; fs.backups = [];
+   const pdfs = []; let fail = false;
+   p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+   await p.exposeFunction('erpLoad', () => fs.data); await p.exposeFunction('erpSave', j => { fs.data = j; });
+   await p.exposeFunction('erpBackup', () => 'x'); await p.exposeFunction('erpBackupList', () => []);
+   await p.exposeFunction('erpPdf', (id, html, name) => { pdfs.push({ id, html, name }); return null; });
+   await p.addInitScript(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+   await p.goto('file://' + path.resolve('app/index.html')); await p.waitForTimeout(500);
+   await p.evaluate(() => { openHist(); }); await p.click('[data-pdf=hist]'); await p.waitForTimeout(300);
+   const pr0 = await p.evaluate(() => window.__printed);
+   ok(pdfs.length === 1 && pr0 === 0 && /^Satis-tarixcesi/.test(pdfs[0].name) && pdfs[0].html.includes('id="pdfArea"') && pdfs[0].html.includes('<base href="file://') && pdfs[0].html.includes('@media print'),
+     'v1.44.0: PDF exe-də çap pəncərəsiz hazırlanır (HTML + üslub + base) ' + JSON.stringify([pdfs.length, pr0, pdfs[0] && pdfs[0].name]));
+   if (process.env.KASSA_PDF_HTML && pdfs[0]) require('fs').writeFileSync(process.env.KASSA_PDF_HTML, pdfs[0].html);
+   await p.evaluate(id => window.pdfDone(id, 'C:\\Users\\x\\Documents\\KASSA-PDF\\Satis.pdf', ''), pdfs[0].id); await p.waitForTimeout(100);
+   ok((await p.textContent('#toast')).includes('KASSA-PDF') && (await p.evaluate(() => window.__printed)) === 0, 'v1.44.0: PDF hazır olanda xəbər (Sənədlər → KASSA-PDF)');
+   await p.evaluate(id => window.pdfDone(id, '', 'Microsoft Edge tapılmadı'), pdfs[0].id); await p.waitForTimeout(200);
+   ok((await p.evaluate(() => window.__printed)) === 1, 'v1.44.0: Edge yoxdursa köhnə qayda — çap pəncərəsi');
+  }
+
   ok(errs.length === 0, 'JS xətası yoxdur ' + errs.join('; '));
   await b.close();
 })();

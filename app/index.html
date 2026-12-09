@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.43.0";
+const APP_VERSION="1.44.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -4332,8 +4332,20 @@ function makePdf(title,sub,node,fname){
   document.title=fname;
   const back=()=>{if(pdfOldTitle!=null){document.title=pdfOldTitle;pdfOldTitle=null}};
   window.addEventListener("afterprint",back,{once:true});setTimeout(back,60000);
-  toast("Çap pəncərəsində “PDF kimi saxla” (Save as PDF) seçin");
-  setTimeout(()=>{try{window.print()}catch(e){back();toast("Çap pəncərəsi açılmadı: "+e)}},60);
+  const viaPrint=()=>{toast("Çap pəncərəsində “PDF kimi saxla” (Save as PDF) seçin. Bağlamaq üçün aşağıdakı “Ləğv et” (Cancel) düyməsini basın");
+    setTimeout(()=>{try{window.print()}catch(e){back();toast("Çap pəncərəsi açılmadı: "+e)}},60)};
+  // v1.44.0: proqramda (exe) çap pəncərəsi açılmır — PDF faylı birbaşa Sənədlər\KASSA-PDF qovluğuna yazılır və açılır
+  if(NATIVE&&typeof window.erpPdf==="function"){
+    const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n"),base=location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"");
+    const doc=`<!doctype html><html lang="az" data-theme="light"><head><meta charset="utf-8"><base href="${esc(base)}"><title>${esc(fname)}</title><style>${css}</style><style>body{padding:0!important;margin:0!important}</style></head><body>${a.outerHTML}</body></html>`;
+    const id="p"+now;back();
+    window.pdfDone=(rid,path,err)=>{if(rid!==id)return;
+      if(err){toast("PDF faylı hazırlanmadı ("+err+") — çap pəncərəsi açılır");if(pdfOldTitle==null)pdfOldTitle=document.title;document.title=fname;viaPrint();return}
+      toast("✓ PDF hazırdır və açılır: Sənədlər → KASSA-PDF → "+path.split(/[\\/]/).pop())};
+    toast("📄 PDF hazırlanır…");
+    Promise.resolve().then(()=>window.erpPdf(id,doc,fname)).catch(e=>window.pdfDone(id,"",String(e&&e.message||e)));
+    return}
+  viaPrint();
 }
 const pdfRange=(f,t)=>{const fd=k=>fmtDate(new Date(k+"T12:00").getTime());
   return !f&&!t?"Bütün dövr":f&&f===t?fd(f):`${f?fd(f):"əvvəldən"} – ${t?fd(t):"bu günədək"}`};

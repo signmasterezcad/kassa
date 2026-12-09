@@ -118,6 +118,7 @@ func main() {
 	defer w.Destroy()
 	procShowWindow.Call(uintptr(w.Window()), swMaximize)
 	setWindowIcon(uintptr(w.Window()), filepath.Join(filepath.Dir(exe), "app", "kassa.ico"))
+	guardClose(uintptr(w.Window())) // v1.44.0: X-a basanda "Bağlansın?"
 
 	// Məlumat faylı və ehtiyat qovluğu (proqram qovluğunda "ehtiyat")
 	home, _ := os.UserHomeDir()
@@ -192,6 +193,28 @@ func main() {
 		c.Dir = programDir
 		c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000010} // CREATE_NEW_CONSOLE: görünən pəncərə
 		return c.Start()
+	})
+	// 📄 PDF (pdf.go): çap pəncərəsiz, Sənədlər\KASSA-PDF qovluğuna. Uzun çəkir — fonda işləyir,
+	// bitəndə səhifədə window.pdfDone(id, yol, xəta) çağırılır.
+	w.Bind("erpPdfOk", func() bool { return findPdfBrowser() != "" })
+	w.Bind("erpPdf", func(id, html, name string) error {
+		br := findPdfBrowser()
+		if br == "" {
+			return errors.New("Microsoft Edge tapılmadı")
+		}
+		go func() {
+			out, err := buildPdf(html, name, filepath.Join(documentsDir(), "KASSA-PDF"), filepath.Join(root, "pdf-profil"), br, nil)
+			msg := ""
+			if err != nil {
+				msg = err.Error()
+			} else {
+				openFile(out)
+			}
+			w.Dispatch(func() {
+				w.Eval(fmt.Sprintf("window.pdfDone&&window.pdfDone(%q,%q,%q)", id, out, msg))
+			})
+		}()
+		return nil
 	})
 	w.Bind("erpOpenFolder", func() error { return exec.Command("explorer.exe", st.backupDir).Start() })
 
