@@ -558,6 +558,17 @@ let n = 0;
     const a = vis(); me = { id: 'tK', name: 'TK', role: 'kassir', perms: { hist: 1, reports: 1 } }; const k = vis(); me = bMe; renderHeader();
     return [a[0], a[1], !k[0], !k[1]]; });
   ok(r.every(Boolean), 'v1.45.0: PDF yalnız admin ' + JSON.stringify(r));}
+  // v1.46.0: 🍬 Konfet üzlüyü qrupu — 4 düymə, Sticker / 120 qram soruşulur, 10x7 → A4-ə 8 ədəd
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.konfetUzluk; delete S.mig.konfetUzluk;
+    S.items = S.items.filter(i => !/^(g_kuzluk|ku_)/.test(i.id));
+    S.materials.push({ id: 'mKS', name: 'A4 Sticker', unit: 'vərəq', stock: 80, cost: 0.2, min: 0 }, { id: 'mK1', name: 'A4 120 qram', unit: 'vərəq', stock: 80, cost: 0.1, min: 0 },
+      { id: 'mKX', name: 'A4 80 qram', unit: 'vərəq', stock: 80, cost: 0.02, min: 0 }); upgrade();
+    const g = S.items.find(i => i.id === 'g_kuzluk'), k = S.items.find(i => i.id === 'ku_10x7'), ids = pickMats(k).map(m => m.id).sort();
+    const rec = lineRecipe({ id: 'ku_10x7', q: 1, mat: 'mKS' });
+    const res = [!!g && g.group === 1, S.items.filter(i => i.parent === 'g_kuzluk').length === 4, k.tiers[0][1] === 0.4,
+      S.items.find(i => i.id === 'ku_3x3').tiers[0][1] === 0.3, ids.join() === 'mK1,mKS', rec.length === 1 && rec[0][0] === 'mKS' && rec[0][1] === 0.125];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.konfetUzluk = 1; else delete S.mig.konfetUzluk; return res; });
+  ok(r.every(Boolean), 'v1.46.0: Konfet üzlüyü + Sticker/120 qram seçimi ' + JSON.stringify(r));}
   // v1.27.0: A3 Sadə → A3 2 üzlü çap 0.80 + A3 kağızı reseptdə
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.a3Iki; delete S.mig.a3Iki;
     S.items = S.items.filter(i => i.id !== 'a3s_2t'); S.materials.push({ id: 'mA3T', name: 'A3 Sadə T', unit: 'vərəq', stock: 100, cost: 0.03, min: 0 }); upgrade();

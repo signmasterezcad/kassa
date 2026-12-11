@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.45.0";
+const APP_VERSION="1.46.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1263,6 +1263,16 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     if(P&&pc){P.cat=pc.id;delete P.parent;P.color="#0e7490";S.items=S.items.filter(i=>i!==P);S.items.push(P)}}
   // v0.82.0 (sahibinin istəyi): Sertifikat Kağızı — satanda "250 qram / 300 qram" soruşulur, seçilən anbardan silinir
   // v0.87.0 (sahibinin istəyi): Vizit Kart da sertifikat kağızına çap olunur — satanda 250 / 300 qram soruşulur, 1 A4 vərəqə 10 vizit (1 vizit = 0.1 vərəq)
+  // v1.46.0 (sahibinin istəyi): Poliqrafiya → 🍬 Konfet üzlüyü qrupu; basanda Sticker / 120 qram soruşulur.
+  // pickQ = 1 üzlüyə A4 vərəqin payı: 10x7 → A4-ə 8 ədəd (sahibi dedi); qalanları təxmini (A4 ölçüsünə görə) — sahibi dəqiq sayı deyəcək.
+  if(!S.mig.konfetUzluk){const pc=S.cats.find(c=>c.id==="poli")||S.cats.find(c=>norm(c.name)==="poliqrafiya xidmetleri");
+    if(pc){S.mig.konfetUzluk=1;const pick="a4 stick|a4 stik|a4 120";
+      const L=[{id:"g_kuzluk",name:"Konfet üzlüyü",icon:"🍬",color:"#c026d3",group:1,tiers:[[1,0]]},
+        ...[["ku_10x7","10x7 sm",0.40,1/8],["ku_3x7","3x7 sm",0.30,1/28],["ku_3x3","3x3 sm",0.30,1/63],["ku_3x10","3x10 sm",0.30,1/18]]
+          .map(([id,n,pr,q])=>({id,name:"Konfet üzlüyü "+n,parent:"g_kuzluk",icon:"🍬",color:"#c026d3",tiers:[[1,pr]],pick,pickQ:+q.toFixed(6)}))]
+        .filter(o=>!S.items.some(i=>i.id===o.id)).map(o=>Object.assign({cat:pc.id,fav:0,ink:0,recipe:[]},o));
+      let j=-1;S.items.forEach((i,k)=>{if(i.id==="g_konfet"||i.parent==="g_konfet")j=k});
+      if(j>=0)S.items.splice(j+1,0,...L);else S.items.push(...L)}}
   if(!S.mig.vizitPick){S.mig.vizitPick=1;const it=S.items.find(i=>i.id==="pq_vizit");if(it){it.pick="sertifikat";it.pickQ=0.1}}
   if(!S.mig.sertPick){S.mig.sertPick=1;const it=S.items.find(i=>i.id==="g_sert")||S.items.find(i=>!i.group&&norm(i.name)==="sertifikat kagizi");if(it)it.pick="sertifikat"}
   // v0.82.1: ÇAP → Foto Kağızlar → 10x15 ("🖨 Özümüz" satışı) da bu şöbənin 10x15 foto kağızından 1 vərəq silsin
@@ -2326,9 +2336,10 @@ const payPart=(s,p)=>s.split?(+s.split[p]||0):(s.pay===p?s.total:0);
 const okey=o=>o.uid||(o.id+(o.from?"@"+o.from:"")+(o.mat?"#"+o.mat:""));
 // v0.82.0: satanda material seçimi (it.pick = açar söz, məs. "sertifikat"): bu şöbənin adında o söz olan materialları
 // pick: söz(lər) — hamısı adda olmalıdır; "!söz" — adda olmamalıdır (v0.96.0, məs. "lamin !a3")
-const pickMats=it=>{if(!it?.pick)return[];const ws=norm(it.pick).split(" ").filter(Boolean);
-  const fr=!ws.some(w=>/cercive|cerceve/.test(w));
-  return (S.materials||[]).filter(m=>{const n=norm(m.name);if(fr&&/cercive|cerceve/.test(n))return false;return ws.every(w=>w[0]==="!"?!n.includes(w.slice(1)):n.includes(w))})};
+// v1.46.0: "|" ilə bir neçə variant (məs. "a4 stick|a4 120") — hər variantın bütün sözləri olmalıdır
+const pickMats=it=>{if(!it?.pick)return[];const alts=String(it.pick).split("|").map(a=>norm(a).split(" ").filter(Boolean)).filter(a=>a.length);
+  const fr=!alts.some(ws=>ws.some(w=>/cercive|cerceve/.test(w)));
+  return (S.materials||[]).filter(m=>{const n=norm(m.name);if(fr&&/cercive|cerceve/.test(n))return false;return alts.some(ws=>ws.every(w=>w[0]==="!"?!n.includes(w.slice(1)):n.includes(w)))})};
 // sətrin resepti: seçilən material + reseptin qalan (seçim olmayan) hissəsi
 function lineRecipe(o){const it=item(o.id);if(!it)return[];const mt=o.mat||o.ret?.mat;if(!mt)return it.recipe;
   const pm=pickMats(it).map(m=>m.id);return [...it.recipe.filter(([m])=>!pm.includes(m)&&m!==mt),[mt,it.pickQ||1]]}

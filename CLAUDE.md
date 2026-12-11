@@ -341,6 +341,9 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   JS `makePdf`: NATIVE + `erpPdf` → bütün `<style>` + `<base href>` + `#pdfArea` HTML-i göndərir (`@media print` qaydaları işləyir); xəta / Edge yoxdursa köhnə `window.print()` (toast: "Ləğv et" ilə bağlayın). Telefon/brauzer dəyişmədi.
   Sınaq: `go test` (`KASSA_PDF_BROWSER=<chrome>` ilə real PDF), `tests/native.js` 7-ci hissə. Windows-da real yoxlanmayıb (MessageBox, Edge yolu).
 - **v1.45.0 (sahibinin istəyi):** 📄 **PDF yalnız admin** — Satış Tarixçəsindəki `#histPdf` (`renderHist`) və Hesabatdakı `#btnPdf` (`renderRep`) kassirdə gizli; `[data-pdf]` klik işləyicisi də `isAdmin()` yoxlayır.
+- **v1.46.0 (sahibinin istəyi, `S.mig.konfetUzluk`):** Poliqrafiya → 🍬 **Konfet üzlüyü** qrupu `g_kuzluk` (Konfet Kartı qrupundan sonra): **10x7 sm 0.40** `ku_10x7`, **3x7 sm 0.30** `ku_3x7`, **3x3 sm 0.30** `ku_3x3`, **3x10 sm 0.30** `ku_3x10`.
+  Hər birində `pick="a4 stick|a4 stik|a4 120"` — satanda **A4 Sticker / A4 120 qram** soruşulur (`pickMats` indi `|` ilə variantları qəbul edir). `pickQ` = 1 üzlüyə A4 payı: 10x7 → **1/8** (sahibi: A4-ə 8 ədəd);
+  3x7 1/28, 3x3 1/63, 3x10 1/18 — **təxminidir** (A4 ölçüsünə görə), sahibi dəqiq sayı deyəcək → yeni köçürmə ilə `pickQ` dəyiş (redaktorda pickQ xanası yoxdur).
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

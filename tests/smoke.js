@@ -243,7 +243,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   ok(await p.locator('#grid [data-add]').count() === 2 && !(await p.locator('[data-add=lz_m2]').textContent()).includes('m²') && await p.locator('[data-add=lz_bizim]').count() === 1, 'Poliqrafiya → Fiber Lazer: "Lazer yazı (müştərinin məhsulu)" + "Lazer — bizim məhsul" (m² yoxdur)');
   await p.click('[data-back]');
   await p.click('[data-cat=poli]', { position: { x: 12, y: 12 } });
-  ok((await p.locator('#grid .svc.grpt .nm').allTextContents()).join('|') === 'Skan Etmə|Spiral Cildləmə|Kəsim Plotter|Fiber Lazer|Konfet Kartı', 'Poliqrafiya: 5 qrup (Skan, Spiral, Kəsim Plotter, Fiber Lazer, Konfet Kartı)');
+  ok((await p.locator('#grid .svc.grpt .nm').allTextContents()).join('|') === 'Skan Etmə|Spiral Cildləmə|Kəsim Plotter|Fiber Lazer|Konfet Kartı|Konfet üzlüyü', 'Poliqrafiya: 6 qrup (… Konfet Kartı, Konfet üzlüyü)');
   await p.click('[data-add=g_lamA4]'); await p.click('[data-add=g_lamA3]');
   ok((await p.textContent('#total')).startsWith('3.00'), 'Laminasiya A4 (1) + A3 (2) birbaşa satılır = 3.00');
   ok((await p.textContent('#chips')).includes('Laminasiya A4: 150'), 'satışdan əvvəl laminasiya qalığı 150');
