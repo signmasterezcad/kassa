@@ -585,6 +585,13 @@ let n = 0;
     const res = [ std.recipe.some(([m]) => m === 'mS13'), S.items.find(i => i.id === 'lc_t').recipe.some(([m]) => m === 'mUL')];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.49.1: "Çərçivə …" adlı laser düyməsi standartı pozmur ' + JSON.stringify(r));}
+  // v1.49.2: laser düyməsinə səhvən düşmüş standart çərçivə malı çıxarılır
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials);
+    S.materials.push({ id: 'mS13b', name: '13x18 Standart Çərçivə', unit: 'ədəd', stock: 5, cost: 2, min: 0 }, { id: 'mCN', name: 'Canım çərçivə', unit: 'ədəd', stock: 4, cost: 3, min: 0 });
+    const c = S.items.find(i => i.id === 'lc_canim_1318'); c.name = 'Çərçivə Canım 13x18'; c.recipe = [['mS13b', 1]]; upgrade();
+    const res = [!c.recipe.some(([m]) => m === 'mS13b'), c.recipe.some(([m]) => m === 'mCN')];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
+  ok(r.every(Boolean), 'v1.49.2: Canım-dan standart 13x18 çıxdı ' + JSON.stringify(r));}
   // v1.48.0: Badjik (isimlik) 4 ₼ + 1 vərəq 10x15
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.badjik; delete S.mig.badjik;
     S.items = S.items.filter(i => i.id !== 'pq_badjik'); S.materials.push({ id: 'mB15', name: 'Foto Kağız 10x15 B', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });
