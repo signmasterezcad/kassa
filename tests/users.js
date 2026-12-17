@@ -592,6 +592,12 @@ let n = 0;
     const res = [!c.recipe.some(([m]) => m === 'mS13b'), c.recipe.some(([m]) => m === 'mCN')];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.49.2: Canım-dan standart 13x18 çıxdı ' + JSON.stringify(r));}
+  // v1.50.0: "Çərçivə 15x21" + "15x21 Standart Çərçivə" birləşir
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials);
+    S.materials.push({ id: 'mF1', name: 'Çərçivə 15x21', unit: 'ədəd', stock: 23, cost: 2.2, min: 0 }, { id: 'mF2', name: '15x21 Standart Çərçivə', unit: 'ədəd', stock: 18, cost: 2.2, min: 0 }); upgrade();
+    const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
+  ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
   // v1.48.0: Badjik (isimlik) 4 ₼ + 1 vərəq 10x15
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.badjik; delete S.mig.badjik;
     S.items = S.items.filter(i => i.id !== 'pq_badjik'); S.materials.push({ id: 'mB15', name: 'Foto Kağız 10x15 B', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });

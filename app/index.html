@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.49.2";
+const APP_VERSION="1.50.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1350,6 +1350,9 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
       const M=(S.materials||[]).filter(m=>isS(m)&&col(m)===c).pop();if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
   // v1.36.0 (sahibinin istəyi): A4 kağızı "paçka" vahidi ilə, amma 1 vərəqin qiyməti ilə yazılıbsa (maya < 0.05) — vahid vərəqdir (say dəyişmir)
   (S.materials||[]).forEach(m=>{if(m.unit==="paçka"&&/a4/.test(norm(m.name))&&(+m.cost||0)<0.05){m.unit="vərəq";(S.purchases||[]).forEach(p=>(p.lines||[]).forEach(l=>{if(l.mat===m.id&&l.unit==="paçka")l.unit="vərəq"}))}});
+  // v1.50.0 (sahibinin təsdiqi: "Çərçivə 15x21" və "15x21 Standart Çərçivə" eyni çərçivədir): köhnənin adı yenisi kimi olur → aşağıdakı qayda ikisini bir mala birləşdirir
+  {const A=(S.materials||[]).find(m=>matKey(m.name)===matKey("Çərçivə 15x21")),B=(S.materials||[]).find(m=>matKey(m.name)===matKey("15x21 Standart Çərçivə"));
+    if(A&&B&&A!==B&&(A.unit||"ədəd")===(B.unit||"ədəd"))A.name=B.name}
   // v1.36.0: eyni mal (sözlərin yeri fərqli, vahid eyni) iki dəfə yaranıbsa birləşdirilir — qalıq toplanır, maya orta, reseptlər/alışlar/zay/satışlar köhnəyə yönəlir
   {const ms=S.materials||[];for(let i=ms.length-1;i>0;i--){const D=ms[i],K=ms.slice(0,i).find(m=>matKey(m.name)===matKey(D.name)&&(m.unit||"ədəd")===(D.unit||"ədəd"));if(!K)continue;
     const a=+K.stock||0,b=+D.stock||0,pa=Math.max(0,a),pb=Math.max(0,b);if(pa+pb>0)K.cost=(pa*(+K.cost||0)+pb*(+D.cost||0))/(pa+pb);K.stock=Math.round((a+b)*1e6)/1e6;
