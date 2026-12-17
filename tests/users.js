@@ -577,6 +577,14 @@ let n = 0;
     upgrade(); res.push(b.recipe.filter(([m]) => m === 'mLB').length === 1);
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.49.0: Bürclü çərçivə malı öz düyməsinə ' + JSON.stringify(r));}
+  // v1.49.1: laser qrupunda adı "Çərçivə …" ilə başlayan düymə standart çərçivələri pozmamalıdır
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials);
+    S.items.push({ id: 'lc_t', name: 'Çərçivə Ulduzlu 15x21', cat: 'cerceve', parent: 'g_cer_laser', recipe: [], tiers: [[1, 9]] });
+    S.materials.push({ id: 'mS13', name: '13x18 Standart Çərçivə', unit: 'ədəd', stock: 5, cost: 2, min: 0 }, { id: 'mUL', name: 'Ulduzlu çərçivə 15x21', unit: 'ədəd', stock: 3, cost: 2, min: 0 });
+    let std = S.items.find(i => i.id === 'cs_13_18'); if (!std) { std = { id: 'cs_13_18', name: 'Çərçivə 13x18', cat: 'cerceve', parent: 'g_cer_std', recipe: [], tiers: [[1, 4]] }; S.items.push(std); } std.recipe = [['mS13', 1]]; upgrade();
+    const res = [ std.recipe.some(([m]) => m === 'mS13'), S.items.find(i => i.id === 'lc_t').recipe.some(([m]) => m === 'mUL')];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
+  ok(r.every(Boolean), 'v1.49.1: "Çərçivə …" adlı laser düyməsi standartı pozmur ' + JSON.stringify(r));}
   // v1.48.0: Badjik (isimlik) 4 ₼ + 1 vərəq 10x15
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.badjik; delete S.mig.badjik;
     S.items = S.items.filter(i => i.id !== 'pq_badjik'); S.materials.push({ id: 'mB15', name: 'Foto Kağız 10x15 B', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });

@@ -352,6 +352,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   (`fk_1015`-in öz materialı və ya adında 10x15 olan). Sahibi sonra boyun ipi və şəffaf badjik malını anbara əlavə edib deyəcək → hərəsindən 1 ədəd qoşulmalı.
 - **v1.49.0 (sahibinin şikayəti: "Çərçivə Bürclü" 11 ədəd anbara yazılıb, satanda azalmır — `lc_burc_1015`-in resepti boş idi):** hər açılışda `g_cer_laser`-in hər düyməsinə adının ilk sözünün kökü
   (`LCK`: 4 hərf — Bürclü → "burc", Canım → "cani") olan mal 1 ədəd qoşulur (foto/kağız yox; ölçü hər ikisində varsa eyni olmalı). Belə mallar v0.99.0 Standart çərçivə ölçü qaydasından çıxarılıb, səhvən düşübsə reseptdən silinir.
+- **v1.49.1 (sahibinin şikayəti: Standart çərçivələr satanda anbardan silinmir):** v1.49.0-da laser düyməsinin adı "Çərçivə …" ilə başlayanda açar "cerc" olurdu → bütün çərçivə malları
+  laser malı sayılıb Standart düymələrin reseptindən çıxarılırdı. `LC_STOP` — ümumi sözlər (çərçivə, laser, standart, taxta, rəng…) açar olmur; standart reseptlər növbəti açılışda v0.99.0 qaydası ilə özü bərpa olunur.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
