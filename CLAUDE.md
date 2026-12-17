@@ -350,6 +350,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   Sahibinə bildirildi (məlumat, kod deyil): 15x21 Foto Kağız −31 və maya 0, A3 Sadə −37 (sayılmalı), A4 min 1000, Leyla `myComm` bağlı.
 - **v1.48.0 (sahibinin istəyi, `S.mig.badjik`):** Poliqrafiya (qrupsuz) → 🪪 **Badjik (isimlik) 4 ₼** `pq_badjik`; hər açılışda reseptdə bu şöbənin 10x15 foto kağızı yoxdursa 1 vərəq qoşulur
   (`fk_1015`-in öz materialı və ya adında 10x15 olan). Sahibi sonra boyun ipi və şəffaf badjik malını anbara əlavə edib deyəcək → hərəsindən 1 ədəd qoşulmalı.
+- **v1.49.0 (sahibinin şikayəti: "Çərçivə Bürclü" 11 ədəd anbara yazılıb, satanda azalmır — `lc_burc_1015`-in resepti boş idi):** hər açılışda `g_cer_laser`-in hər düyməsinə adının ilk sözünün kökü
+  (`LCK`: 4 hərf — Bürclü → "burc", Canım → "cani") olan mal 1 ədəd qoşulur (foto/kağız yox; ölçü hər ikisində varsa eyni olmalı). Belə mallar v0.99.0 Standart çərçivə ölçü qaydasından çıxarılıb, səhvən düşübsə reseptdən silinir.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

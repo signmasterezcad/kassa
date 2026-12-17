@@ -569,6 +569,14 @@ let n = 0;
       S.items.find(i => i.id === 'ku_3x3').tiers[0][1] === 0.3, ids.join() === 'mK1,mKS', rec.length === 1 && rec[0][0] === 'mKS' && rec[0][1] === 0.125];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.konfetUzluk = 1; else delete S.mig.konfetUzluk; return res; });
   ok(r.every(Boolean), 'v1.46.0: Konfet üzlüyü + Sticker/120 qram seçimi ' + JSON.stringify(r));}
+  // v1.49.0: Laser çərçivə (Bürclü) malı öz düyməsinə qoşulur, standart 10x15-ə düşmür
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials);
+    S.materials.push({ id: 'mLB', name: 'Çərçivə Bürclü 10x15', unit: 'ədəd', stock: 11, cost: 3, min: 0 });
+    const std = S.items.find(i => i.id === 'cs_10_15'); if (std) std.recipe = [['mLB', 1]]; upgrade();
+    const b = S.items.find(i => i.id === 'lc_burc_1015'), res = [!!b && b.recipe.some(([m, q]) => m === 'mLB' && q === 1), !std || !std.recipe.some(([m]) => m === 'mLB')];
+    upgrade(); res.push(b.recipe.filter(([m]) => m === 'mLB').length === 1);
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
+  ok(r.every(Boolean), 'v1.49.0: Bürclü çərçivə malı öz düyməsinə ' + JSON.stringify(r));}
   // v1.48.0: Badjik (isimlik) 4 ₼ + 1 vərəq 10x15
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.badjik; delete S.mig.badjik;
     S.items = S.items.filter(i => i.id !== 'pq_badjik'); S.materials.push({ id: 'mB15', name: 'Foto Kağız 10x15 B', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });
