@@ -344,6 +344,10 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
 - **v1.46.0 (sahibinin istəyi, `S.mig.konfetUzluk`):** Poliqrafiya → 🍬 **Konfet üzlüyü** qrupu `g_kuzluk` (Konfet Kartı qrupundan sonra): **10x7 sm 0.40** `ku_10x7`, **3x7 sm 0.30** `ku_3x7`, **3x3 sm 0.30** `ku_3x3`, **3x10 sm 0.30** `ku_3x10`.
   Hər birində `pick="a4 stick|a4 stik|a4 120"` — satanda **A4 Sticker / A4 120 qram** soruşulur (`pickMats` indi `|` ilə variantları qəbul edir). `pickQ` = 1 üzlüyə A4 payı: 10x7 → **1/8** (sahibi: A4-ə 8 ədəd);
   3x7 1/28, 3x3 1/63, 3x10 1/18 — **təxminidir** (A4 ölçüsünə görə), sahibi dəqiq sayı deyəcək → yeni köçürmə ilə `pickQ` dəyiş (redaktorda pickQ xanası yoxdur).
+- **🔍 Audit 5 (v1.47.0, sahibinin ehtiyat faylı ilə "dərindən analiz")** — Playwright ilə real məlumatda (Admin, Müseyib, Leyla) bütün bölmə/qrup/hesabat/anbar/ayarlar/xərclər/tarixçə: xəta və NaN yoxdur;
+  1404 satış, cəmlər, endirim, split, nisyə, auto borclar, təkrar id — düzdür. Düzəldilən: (1) `S.mig.fincanAlis` — Fincan Rəngli alışı (`pumxrjmqbi665`, 18 əd.) 2.50 ₼ yazılmışdı (1 ədədin qiyməti), cəmi 45 ₼ oldu
+  (yalnız cəm 2.5 və say 18 olanda; mayanı sahibi özü 2.5 etmişdi); (2) 📦 Materiallar-da **Vahid** sütunu (`m_u_`, yeni mal `nm_unit`) — əvvəl "+ Əlavə et" vahidsiz mal yaradırdı.
+  Sahibinə bildirildi (məlumat, kod deyil): 15x21 Foto Kağız −31 və maya 0, A3 Sadə −37 (sayılmalı), A4 min 1000, Leyla `myComm` bağlı.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

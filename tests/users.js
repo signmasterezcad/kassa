@@ -569,6 +569,14 @@ let n = 0;
       S.items.find(i => i.id === 'ku_3x3').tiers[0][1] === 0.3, ids.join() === 'mK1,mKS', rec.length === 1 && rec[0][0] === 'mKS' && rec[0][1] === 0.125];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.konfetUzluk = 1; else delete S.mig.konfetUzluk; return res; });
   ok(r.every(Boolean), 'v1.46.0: Konfet üzlüyü + Sticker/120 qram seçimi ' + JSON.stringify(r));}
+  // v1.47.0: Fincan alışı düzəlişi + Materiallar-da vahid
+  {const r = await p.evaluate(() => { const bP = JSON.stringify(S.purchases), bM = JSON.stringify(S.materials), bMig = !!S.mig.fincanAlis; delete S.mig.fincanAlis;
+    S.purchases.push({ id: 'pumxrjmqbi665', ts: Date.now(), pay: 'alver', lines: [{ mat: 'mF', name: 'Fincan Rəngli', unit: 'ədəd', packs: 18, perPack: 1, qty: 18, total: 2.5, unitCost: 2.5 / 18, prevCost: 0 }], total: 2.5 });
+    upgrade(); const P = S.purchases.find(x => x.id === 'pumxrjmqbi665'); const res = [P.total === 45, P.lines[0].total === 45, P.lines[0].unitCost === 2.5];
+    mode = 'stock'; rtab = 'mat'; $('ovRep').hidden = false; renderRep(); $('nm_name').value = 'Vahid Sınaq Malı'; $('nm_unit').value = 'metr';
+    document.querySelector('[data-act=madd]').click(); res.push(S.materials.find(m => m.name === 'Vahid Sınaq Malı')?.unit === 'metr');
+    S.purchases = JSON.parse(bP); S.materials = JSON.parse(bM); if (bMig) S.mig.fincanAlis = 1; else delete S.mig.fincanAlis; $('ovRep').hidden = true; save(); return res; });
+  ok(r.every(Boolean), 'v1.47.0: Fincan alışı 45 ₼ + yeni malın vahidi ' + JSON.stringify(r));}
   // v1.27.0: A3 Sadə → A3 2 üzlü çap 0.80 + A3 kağızı reseptdə
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.a3Iki; delete S.mig.a3Iki;
     S.items = S.items.filter(i => i.id !== 'a3s_2t'); S.materials.push({ id: 'mA3T', name: 'A3 Sadə T', unit: 'vərəq', stock: 100, cost: 0.03, min: 0 }); upgrade();

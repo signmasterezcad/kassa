@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.46.0";
+const APP_VERSION="1.47.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1373,6 +1373,8 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
   if(!S.mig.vitrinYox){S.mig.vitrinYox=1;const c=S.cats.find(x=>x.id==="vitrin");
     if(c){S.items=S.items.filter(i=>i.cat!=="vitrin");S.cats=S.cats.filter(x=>x!==c);if(cat==="vitrin")cat="search";if(grp&&!item(grp))grp=null}}
   // v1.42.0 (sahibinin istəyi): Çərçivə və Satış → 🎁 "Hədəf qutusu 5 ₼" (köhnə 4 ₼-lıqdan sonra; anbar malı hələ qoşulmayıb)
+  if(!S.mig.fincanAlis){S.mig.fincanAlis=1;const P=(S.purchases||[]).find(x=>x.id==="pumxrjmqbi665"),L=P?.lines?.[0];
+    if(P&&L&&P.lines.length===1&&L.qty===18&&Math.abs(L.total-2.5)<1e-9&&Math.abs(P.total-2.5)<1e-9){L.total=45;L.unitCost=2.5;P.total=45}}
   if(!S.mig.hedef5){const cc=S.cats.find(c=>c.id==="cerceve");if(cc){S.mig.hedef5=1;if(!S.items.some(i=>i.id==="cer_hedef5")){
     const it={id:"cer_hedef5",name:"Hədəf qutusu 5 ₼",cat:cc.id,icon:"🎁",color:"#be185d",fav:0,ink:0,recipe:[],tiers:[[1,5]]},at=S.items.findIndex(i=>i.id==="cer_hedef");
     at>=0?S.items.splice(at+1,0,it):S.items.push(it)}}}
@@ -4032,14 +4034,16 @@ function openSet(tab,sc){mode="set";rtab=tab;if(sc)setCat=sc;$("ovRep").hidden=f
 // ---------- Admin: materiallar və işçilər ----------
 function renderMatAdmin(){
   return `<p class="sub">Material adını, mayasını (1 vərəq / ədəd üçün alış qiyməti) və minimum qalığı dəyişin. Qalıq "Anbar / Sayım" bölməsindən dəyişir.</p>
-  <div class="tw"><table><tr><th>Material</th><th class="n">Maya ₼</th><th class="n">Min. qalıq</th><th class="n">Qalıq</th><th>📷 Barkod</th><th class="n" title="1 dəfə oxudanda anbara neçə düşür">1 barkodda</th><th></th></tr>
+  <div class="tw"><table><tr><th>Material</th><th>Vahid</th><th class="n">Maya ₼</th><th class="n">Min. qalıq</th><th class="n">Qalıq</th><th>📷 Barkod</th><th class="n" title="1 dəfə oxudanda anbara neçə düşür">1 barkodda</th><th></th></tr>
   ${S.materials.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td><input id="m_n_${m.id}" value="${esc(m.name)}" class="wide"></td>
+    <td><select id="m_u_${m.id}">${[...new Set([...UNITS,m.unit||"ədəd"])].map(u=>`<option value="${esc(u)}" ${u===(m.unit||"ədəd")?"selected":""}>${esc(u)}</option>`).join("")}</select></td>
     <td class="n"><input id="m_c_${m.id}" type="number" step="0.001" value="${m.cost}"></td>
     <td class="n"><input id="m_min_${m.id}" type="number" step="any" min="0" value="${m.min}"></td><td class="n">${fmtN(m.stock)}</td>
     <td><input id="m_b_${m.id}" value="${esc(m.bar||"")}" placeholder="—" autocomplete="off" style="width:140px"></td>
     <td class="n"><input id="m_bq_${m.id}" type="number" step="any" min="0" value="${m.barQ||1}" style="width:70px"></td>
     <td><button class="btn ghost sm" data-act="mdel" data-id="${m.id}">${delArm===m.id?"Əminsiniz?":"Sil"}</button></td></tr>`).join("")}
   <tr><td><input id="nm_name" placeholder="Yeni material, məs. A3 80 qr" class="wide"></td>
+    <td><select id="nm_unit">${UNITS.map(u=>`<option value="${u}">${u}</option>`).join("")}</select></td>
     <td class="n"><input id="nm_cost" type="number" step="0.001" placeholder="0.00"></td>
     <td class="n"><input id="nm_min" type="number" step="any" min="0" placeholder="0"></td>
     <td class="n"><input id="nm_stock" type="number" step="any" min="0" placeholder="qalıq"></td><td></td><td></td>
@@ -4215,6 +4219,7 @@ document.addEventListener("click",e=>{
   }
   else if(a==="msave"){
     S.materials.forEach(m=>{const n=$("m_n_"+m.id).value.trim();if(n)m.name=n;
+      const un=$("m_u_"+m.id)?.value;if(un)m.unit=un;
       const c=parseFloat($("m_c_"+m.id).value);if(!isNaN(c))m.cost=c;
       if($("m_b_"+m.id)){const b=$("m_b_"+m.id).value.replace(/\s+/g,"");if(b)m.bar=b;else delete m.bar;const bq=parseFloat(String($("m_bq_"+m.id).value).replace(",","."));if(bq>0)m.barQ=bq}const mn=parseFloat(String($("m_min_"+m.id).value).replace(",","."));if(!isNaN(mn))m.min=mn});
     const dup=S.materials.filter(m=>m.bar&&S.materials.some(x=>x!==m&&x.bar===m.bar));
@@ -4223,7 +4228,7 @@ document.addEventListener("click",e=>{
   else if(a==="madd"){
     const n=$("nm_name").value.replace(/\s+/g," ").trim();if(!n){toast("Materialın adını yazın");return}
     {const E=matByName(n);if(E){toast(`"${E.name}" artıq anbarda var — yeni mal yaradılmadı. Qalığı "Qalıq / Sayım"-da dəyişin`);return}}
-    S.materials.push({id:newId("m"),name:n,cost:parseFloat($("nm_cost").value)||0,stock:parseFloat($("nm_stock").value)||0,min:parseFloat($("nm_min").value)||0});
+    S.materials.push({id:newId("m"),name:n,unit:$("nm_unit")?.value||"ədəd",cost:parseFloat($("nm_cost").value)||0,stock:parseFloat($("nm_stock").value)||0,min:parseFloat($("nm_min").value)||0});
     upgrade();save();renderHeader();toast(`"${n}" əlavə olundu`);
   }
   else if(a==="mdel"){
