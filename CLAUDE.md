@@ -348,6 +348,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   1404 satış, cəmlər, endirim, split, nisyə, auto borclar, təkrar id — düzdür. Düzəldilən: (1) `S.mig.fincanAlis` — Fincan Rəngli alışı (`pumxrjmqbi665`, 18 əd.) 2.50 ₼ yazılmışdı (1 ədədin qiyməti), cəmi 45 ₼ oldu
   (yalnız cəm 2.5 və say 18 olanda; mayanı sahibi özü 2.5 etmişdi); (2) 📦 Materiallar-da **Vahid** sütunu (`m_u_`, yeni mal `nm_unit`) — əvvəl "+ Əlavə et" vahidsiz mal yaradırdı.
   Sahibinə bildirildi (məlumat, kod deyil): 15x21 Foto Kağız −31 və maya 0, A3 Sadə −37 (sayılmalı), A4 min 1000, Leyla `myComm` bağlı.
+- **v1.48.0 (sahibinin istəyi, `S.mig.badjik`):** Poliqrafiya (qrupsuz) → 🪪 **Badjik (isimlik) 4 ₼** `pq_badjik`; hər açılışda reseptdə bu şöbənin 10x15 foto kağızı yoxdursa 1 vərəq qoşulur
+  (`fk_1015`-in öz materialı və ya adında 10x15 olan). Sahibi sonra boyun ipi və şəffaf badjik malını anbara əlavə edib deyəcək → hərəsindən 1 ədəd qoşulmalı.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

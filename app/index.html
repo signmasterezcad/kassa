@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.47.0";
+const APP_VERSION="1.48.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1360,6 +1360,12 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     if(P){P.recipe=P.recipe||[];if(!P.recipe.some(([m])=>mat(m))){const f=S.items.find(i=>i.id==="fk_1015"),own=(f?.recipe||[]).find(([m])=>mat(m));
       const M=own?mat(own[0]):(S.materials||[]).filter(m=>/10\s*[xх×]\s*15/i.test(m.name||"")&&!/çərçivə|cerceve|cercive|plaket|albom/i.test(norm(m.name||""))).pop();
       if(M)P.recipe.push([M.id,1])}}}
+  // v1.48.0 (sahibinin istəyi): Poliqrafiya → 🪪 Badjik (isimlik) 4 ₼; hər açılışda bu şöbənin 10x15 foto kağızından 1 vərəq (ip və şəffaf badjik sonra əlavə olunacaq)
+  if(!S.mig.badjik){const pc=S.cats.find(c=>c.id==="poli")||S.cats.find(c=>norm(c.name)==="poliqrafiya xidmetleri");
+    if(pc){S.mig.badjik=1;if(!S.items.some(i=>i.id==="pq_badjik"))S.items.push({id:"pq_badjik",name:"Badjik (isimlik)",cat:pc.id,icon:"🪪",color:"#0d9488",fav:0,ink:0,recipe:[],tiers:[[1,4]]})}}
+  {const P=S.items.find(i=>i.id==="pq_badjik"),is1015=m=>m&&/10\s*[xх×]\s*15/i.test(m.name||"")&&!/cercive|cerceve|plaket|albom/i.test(norm(m.name||""));
+    if(P){P.recipe=P.recipe||[];if(!P.recipe.some(([m])=>is1015(mat(m)))){const f=S.items.find(i=>i.id==="fk_1015"),own=(f?.recipe||[]).find(([m])=>is1015(mat(m)));
+      const M=own?mat(own[0]):(S.materials||[]).filter(is1015).pop();if(M)P.recipe.push([M.id,1])}}}
   // v1.37.0 (sahibinin istəyi): 🧇 Vafli basanda soruşur — Yarım vafli 1 ₼ / Tam vafli 2 ₼ (qrup; vaflini müştəri gətirir, anbardan heç nə silinmir)
   if(!S.mig.vafliQrup){const g=S.items.find(i=>i.id==="cap_vafli");if(g){S.mig.vafliQrup=1;
     g.group=1;g.recipe=[];g.tiers=[[1,0]];g.ink=0;delete g.src;delete g.src2;delete g.free;delete g.area;delete g.pick;

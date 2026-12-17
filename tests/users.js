@@ -569,6 +569,15 @@ let n = 0;
       S.items.find(i => i.id === 'ku_3x3').tiers[0][1] === 0.3, ids.join() === 'mK1,mKS', rec.length === 1 && rec[0][0] === 'mKS' && rec[0][1] === 0.125];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.konfetUzluk = 1; else delete S.mig.konfetUzluk; return res; });
   ok(r.every(Boolean), 'v1.46.0: Konfet üzlüyü + Sticker/120 qram seçimi ' + JSON.stringify(r));}
+  // v1.48.0: Badjik (isimlik) 4 ₼ + 1 vərəq 10x15
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.badjik; delete S.mig.badjik;
+    S.items = S.items.filter(i => i.id !== 'pq_badjik'); S.materials.push({ id: 'mB15', name: 'Foto Kağız 10x15 B', unit: 'vərəq', stock: 50, cost: 0.1, min: 0 });
+    const f = S.items.find(i => i.id === 'fk_1015'); if (f) f.recipe = (f.recipe || []).filter(([m]) => mat(m)).length ? f.recipe : [['mB15', 1]]; upgrade();
+    const it = S.items.find(i => i.id === 'pq_badjik'), res = [!!it && it.tiers[0][1] === 4 && it.cat === 'poli' && !it.parent,
+      !!it && it.recipe.filter(([m]) => mat(m) && /10x15/i.test(mat(m).name)).length === 1];
+    upgrade(); res.push(it.recipe.length === S.items.find(i => i.id === 'pq_badjik').recipe.length);
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.badjik = 1; else delete S.mig.badjik; return res; });
+  ok(r.every(Boolean), 'v1.48.0: Badjik 4 ₼ + 10x15 ' + JSON.stringify(r));}
   // v1.47.0: Fincan alışı düzəlişi + Materiallar-da vahid
   {const r = await p.evaluate(() => { const bP = JSON.stringify(S.purchases), bM = JSON.stringify(S.materials), bMig = !!S.mig.fincanAlis; delete S.mig.fincanAlis;
     S.purchases.push({ id: 'pumxrjmqbi665', ts: Date.now(), pay: 'alver', lines: [{ mat: 'mF', name: 'Fincan Rəngli', unit: 'ədəd', packs: 18, perPack: 1, qty: 18, total: 2.5, unitCost: 2.5 / 18, prevCost: 0 }], total: 2.5 });
