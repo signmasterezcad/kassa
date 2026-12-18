@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.51.0";
+const APP_VERSION="1.52.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1205,7 +1205,13 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     if(!S.items.some(i=>i.id==="mq_urek75"))S.items.splice(u?S.items.indexOf(u)+1:S.items.length,0,{id:"mq_urek75",name:"Maqnit Sublim Ürək 75x75",cat:g.cat,parent:"g_maqnit",icon:"🧲",color:"#0891b2",fav:0,ink:0,recipe:[],tiers:[[1,2.5]]})}
   // Hər açılışda: hər maqnit düyməsi anbarda adında "maqnit" + öz formasının sözü + öz ölçüsü olan mala 1 ədəd qoşulur (ölçü yazılmayıbsa — yalnız forma ilə, ölçüsüz mal);
   // eyni formanın başqa ölçüsü / başqa formanın maqnit malı reseptdən çıxır.
-  {const isMq=M=>M&&/maqnit|magnit/.test(norm(M.name||"")),SZ=t=>{const m=String(t||"").match(/(\d+)\s*[x×х*]\s*(\d+)/i);return m?m[1]+"x"+m[2]:""};
+  // v1.52.0 (sahibinin istəyi): hazır alınan ucuz soyuducu maqniti — "Soyuducu M" 1 ₼ (mq_soyuducu, Maqnit qrupunun sonunda). Sublim maqnitləri ilə qarışmır:
+  // anbarda adında "soyuducu" olan mal yalnız bu düyməyə 1 ədəd qoşulur, sublim maqnit düymələri belə malı götürmür.
+  if(!S.mig.soyuducuM&&S.items.some(i=>i.id==="g_maqnit")){S.mig.soyuducuM=1;const g=S.items.find(i=>i.id==="g_maqnit");
+    if(!S.items.some(i=>i.id==="mq_soyuducu"))S.items.push({id:"mq_soyuducu",name:"Soyuducu M",cat:g.cat,parent:"g_maqnit",icon:"🧊",color:"#0e7490",fav:0,ink:0,recipe:[],tiers:[[1,1]]})}
+  {const it=S.items.find(i=>i.id==="mq_soyuducu"),isSy=M=>M&&/soyuducu/.test(norm(M.name||""));
+    if(it){it.recipe=it.recipe||[];if(!it.recipe.some(([m])=>isSy(mat(m)))){const M=(S.materials||[]).filter(isSy).pop();if(M)it.recipe.push([M.id,1])}}}
+  {const isMq=M=>M&&/maqnit|magnit/.test(norm(M.name||""))&&!/soyuducu/.test(norm(M.name||"")),SZ=t=>{const m=String(t||"").match(/(\d+)\s*[x×х*]\s*(\d+)/i);return m?m[1]+"x"+m[2]:""};
     const SH={mq_urek:[/urek|urey/,"95x100"],mq_urek75:[/urek|urey/,"75x75"],mq_yumru:[/yumru|dair/,"75x75"],mq_7575:[/kvadrat/,"75x75"],mq_duz:[/duzbucaq|dbucaq|duz bucaq/,"55x90"]};
     const fits=(M,[re,sz])=>isMq(M)&&re.test(norm(M.name||""))&&(SZ(M.name)===sz||!SZ(M.name));
     Object.entries(SH).forEach(([id,r])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.recipe=it.recipe||[];

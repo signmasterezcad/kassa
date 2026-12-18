@@ -461,7 +461,7 @@ let n = 0;
     it.recipe = []; S.materials.push({ id: 'mMq', name: 'Maqnit Kvadrat 75x75', unit: 'ədəd', stock: 20, cost: 0.8, min: 0 }, { id: 'mMu', name: 'Maqnit Sublim Ürək', unit: 'ədəd', stock: 5, cost: 1, min: 0 }); upgrade();
     order = []; addItem('mq_7575', 3); pay = 'nağd'; finishSale(); const st = S.materials.find(x => x.id === 'mMq').stock, tot = S.sales.at(-1).total;
     const names = S.items.filter(i => i.parent === 'g_maqnit').map(i => i.name + ':' + i.tiers[0][1]).join('|'), urek = S.items.find(i => i.id === 'mq_urek').recipe.map(r => r[0]).join();
-    S.sales.length = bS; S.materials = JSON.parse(bM); S.items = JSON.parse(bI); return [g.group === 1, it.parent === 'g_maqnit', st === 17, tot === 7.5, names === 'Maqnit Sublim Ürək 95x100:3|Maqnit Sublim Ürək 75x75:2.5|Maqnit Sublim Yumru 75x75:2.5|Maqnit Sublim Kvadrat 75x75:2.5|Maqnit Sublim Düzbucaq 55x90:3', urek === 'mMu']; });
+    S.sales.length = bS; S.materials = JSON.parse(bM); S.items = JSON.parse(bI); return [g.group === 1, it.parent === 'g_maqnit', st === 17, tot === 7.5, names === 'Maqnit Sublim Ürək 95x100:3|Maqnit Sublim Ürək 75x75:2.5|Maqnit Sublim Yumru 75x75:2.5|Maqnit Sublim Kvadrat 75x75:2.5|Maqnit Sublim Düzbucaq 55x90:3|Soyuducu M:1', urek === 'mMu']; });
   ok(r.every(x => x === true), 'v1.16.1: Maqnit — 4 düymə, Kvadrat 2.50 × 3 = 7.50, öz malından silinir, Ürək öz malına ' + JSON.stringify(r));}
   // v1.17.1: "paçka" vahidi → vərəq / ədəd (A3 Sadə, laminasiya); Alış tarixçəsində Alverdən qutusu
   {const r = await p.evaluate(() => { const bM = JSON.stringify(S.materials), bP = JSON.stringify(S.purchases), bMig = !!S.mig.unitFix; delete S.mig.unitFix;
@@ -598,6 +598,16 @@ let n = 0;
     const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
+  // v1.52.0: Soyuducu M 1 ₼ — yalnız "soyuducu" malı, sublim maqnitləri ilə qarışmır
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.soyuducuM; delete S.mig.soyuducuM;
+    if (!S.items.some(i => i.id === 'g_maqnit')) S.items.push({ id: 'g_maqnit', name: 'Maqnit', cat: S.cats[0].id, group: 1, recipe: [], tiers: [[1, 0]] });
+    if (!S.items.some(i => i.id === 'mq_7575')) S.items.push({ id: 'mq_7575', name: 'Maqnit Sublim Kvadrat 75x75', cat: S.cats[0].id, parent: 'g_maqnit', recipe: [], tiers: [[1, 2.5]] });
+    S.items = S.items.filter(i => i.id !== 'mq_soyuducu');
+    S.materials.push({ id: 'mSY', name: 'Soyuducu Maqnit Kvadrat 75x75', unit: 'ədəd', stock: 10, cost: 0.3, min: 0 }); upgrade(); upgrade();
+    const it = S.items.find(i => i.id === 'mq_soyuducu'), k = S.items.find(i => i.id === 'mq_7575');
+    const res = [!!it && it.name === 'Soyuducu M' && it.tiers[0][1] === 1 && it.parent === 'g_maqnit', !!it && it.recipe.length === 1 && it.recipe[0][0] === 'mSY', !k.recipe.some(([m]) => m === 'mSY')];
+    S.items = JSON.parse(bI); S.materials = JSON.parse(bM); if (bMig) S.mig.soyuducuM = 1; else delete S.mig.soyuducuM; return res; });
+  ok(r.every(Boolean), 'v1.52.0: Soyuducu M ' + JSON.stringify(r));}
   // v1.51.0: Çərçivə Sertifikat Ağ + Qəhvəyi → bir mal (say cəmlənir), bir düymə
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.sertBir; delete S.mig.sertBir;
     const g = S.items.find(i => i.id === 'g_cer_std'); ['cs_sert_ag', 'cs_sert_qh'].forEach(id => { if (!S.items.some(i => i.id === id)) S.items.push({ id, name: id, cat: g ? g.cat : 'cerceve', parent: 'g_cer_std', recipe: [], tiers: [[1, 5]] }) });
