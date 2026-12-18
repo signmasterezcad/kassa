@@ -358,6 +358,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   öz açarına uyğun olmayan **çərçivə** malları çıxarılır (başqa mallar qalır). 19:40-da (Bakı) satılan 1 standart 10x15 anbardan silinməyib — sahibinə sayı düzəltmək deyildi.
 - **v1.50.0 (sahibinin təsdiqi: eyni çərçivədir):** "Çərçivə 15x21" (köhnə, 23) və "15x21 Standart Çərçivə" (18) — hər açılışda ikisi də varsa köhnənin adı yenisi kimi olur və v1.36.0 birləşdirmə qaydası
   bir mal edir (qalıq toplanır = 41, maya orta, köhnə id qalır). Sahibinə: rəfdə sayıb düzəltmək.
+- **v1.51.0 (sahibinin istəyi):** Çərçivə Sertifikat Ağ və Qəhvəyi **ayrılmır** — hər açılışda adında çərçivə + "sertifika" olan mallar "Çərçivə Sertifikat" adını alır və v1.36.0 qaydası ilə bir mal olur (saylar cəmlənir; Hövsanda 8 + 5 = 13);
+  `S.mig.sertBir`: `cs_sert_ag` → "Çərçivə Sertifikat", `cs_sert_qh` silindi (köhnə satışlar adı ilə qalır); v1.35.0 rəng qaydası əvəzləndi — düyməyə bu şöbənin sertifikat çərçivəsi 1 ədəd qoşulur.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

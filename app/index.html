@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.50.0";
+const APP_VERSION="1.51.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1345,9 +1345,14 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
   if(!S.mig.cerSert){const g=S.items.find(i=>i.id==="g_cer_std");
     if(g){S.mig.cerSert=1;[["cs_sert_ag","Çərçivə Sertifikat Ağ","#94a3b8"],["cs_sert_qh","Çərçivə Sertifikat Qəhvəyi","#92400e"]].forEach(([id,name,color])=>{
       if(!S.items.some(i=>i.id===id))S.items.push({id,name,cat:g.cat,parent:"g_cer_std",icon:"🖼️",color,fav:0,ink:0,recipe:[],tiers:[[1,5]]})})}}
-  {const isS=m=>{const n=norm(m.name);return /cercive|cerceve/.test(n)&&/sertifika/.test(n)},col=m=>{const n=norm(m.name);return /qehvey|qehvei/.test(n)?"qh":/(^|[^a-z])ag([^a-z]|$)/.test(n)?"ag":""};
-    [["cs_sert_ag","ag"],["cs_sert_qh","qh"]].forEach(([id,c])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.recipe=(it.recipe||[]).filter(([m])=>{const X=mat(m);return !(X&&isS(X)&&col(X)!==c)});
-      const M=(S.materials||[]).filter(m=>isS(m)&&col(m)===c).pop();if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
+  // v1.51.0 (sahibinin istəyi): Ağ və Qəhvəyi ayrılmır — anbarda bir mal "Çərçivə Sertifikat" (hər açılışda adında çərçivə + sertifika olan mallar bu ada keçir,
+  // aşağıdakı v1.36.0 qaydası onları birləşdirir, saylar cəmlənir), satışda bir düymə cs_sert_ag "Çərçivə Sertifikat" (cs_sert_qh silinir, köhnə satışlar adı ilə qalır).
+  if(!S.mig.sertBir){const a=S.items.find(i=>i.id==="cs_sert_ag");if(a){S.mig.sertBir=1;a.name="Çərçivə Sertifikat";
+    S.items=S.items.filter(i=>i.id!=="cs_sert_qh")}}
+  {const isS=m=>{const n=norm(m.name);return /cercive|cerceve/.test(n)&&/sertifika/.test(n)};
+    (S.materials||[]).forEach(m=>{if(isS(m))m.name="Çərçivə Sertifikat"});
+    S.items.filter(i=>i.id==="cs_sert_ag"||i.id==="cs_sert_qh").forEach(it=>{it.recipe=it.recipe||[];
+      const M=(S.materials||[]).filter(isS)[0];if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
   // v1.36.0 (sahibinin istəyi): A4 kağızı "paçka" vahidi ilə, amma 1 vərəqin qiyməti ilə yazılıbsa (maya < 0.05) — vahid vərəqdir (say dəyişmir)
   (S.materials||[]).forEach(m=>{if(m.unit==="paçka"&&/a4/.test(norm(m.name))&&(+m.cost||0)<0.05){m.unit="vərəq";(S.purchases||[]).forEach(p=>(p.lines||[]).forEach(l=>{if(l.mat===m.id&&l.unit==="paçka")l.unit="vərəq"}))}});
   // v1.50.0 (sahibinin təsdiqi: "Çərçivə 15x21" və "15x21 Standart Çərçivə" eyni çərçivədir): köhnənin adı yenisi kimi olur → aşağıdakı qayda ikisini bir mala birləşdirir
