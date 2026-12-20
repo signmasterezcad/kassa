@@ -598,6 +598,16 @@ let n = 0;
     const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
+  // v1.53.0: Studiya kirayəsindən faiz yoxdur
+  {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bS = S.sales.length, bC = JSON.stringify(S.comm || null);
+    S.items.push({ id: 'st_kira', name: 'Studiya kirayəsi', cat: 'studiya', recipe: [], tiers: [[1, 50]] }, { id: 'st_x', name: 'Test sessiya', cat: 'studiya', recipe: [], tiers: [[1, 20]] });
+    const ts = Date.now(); S.sales.push({ id: 'sK1', ts, total: 70, pay: 'nağd', lines: [{ id: 'st_kira', name: 'Studiya kirayəsi', q: 1, sum: 50, cost: 0 }, { id: 'st_x', name: 'Test sessiya', q: 1, sum: 20, cost: 0 }] });
+    S.comm = { users: [me.id], rates: {} }; const res = [noCommL(S.sales[S.sales.length - 1].lines[0]), !noCommL(S.sales[S.sales.length - 1].lines[1])];
+    const all = S.sales.filter(s => monKey(s.ts) === monKey(ts)); let pool = 0; all.forEach(s => { const f = s.sub && s.disc ? s.total / s.sub : 1; s.lines.forEach(l => { if (!l.from && !noCommL(l)) pool += l.sum * f * ((item(l.id)?.cat === 'studiya') ? 10 : 5) / 100 }) });
+    S.sales.pop(); let pool0 = 0; S.sales.filter(s => monKey(s.ts) === monKey(ts)).forEach(s => { const f = s.sub && s.disc ? s.total / s.sub : 1; s.lines.forEach(l => { if (!l.from && !noCommL(l)) pool0 += l.sum * f * ((item(l.id)?.cat === 'studiya') ? 10 : 5) / 100 }) });
+    res.push(Math.abs(pool - pool0 - 2) < 1e-9);
+    S.sales.length = bS; S.items = JSON.parse(bI); S.comm = JSON.parse(bC) || undefined; return res; });
+  ok(r.every(Boolean), 'v1.53.0: kirayədən faiz yoxdur ' + JSON.stringify(r));}
   // v1.52.0: Soyuducu M 1 ₼ — yalnız "soyuducu" malı, sublim maqnitləri ilə qarışmır
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bM = JSON.stringify(S.materials), bMig = !!S.mig.soyuducuM; delete S.mig.soyuducuM;
     if (!S.items.some(i => i.id === 'g_maqnit')) S.items.push({ id: 'g_maqnit', name: 'Maqnit', cat: S.cats[0].id, group: 1, recipe: [], tiers: [[1, 0]] });

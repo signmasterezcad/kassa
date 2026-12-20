@@ -362,6 +362,8 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   `S.mig.sertBir`: `cs_sert_ag` → "Çərçivə Sertifikat", `cs_sert_qh` silindi (köhnə satışlar adı ilə qalır); v1.35.0 rəng qaydası əvəzləndi — düyməyə bu şöbənin sertifikat çərçivəsi 1 ədəd qoşulur.
 - **v1.52.0 (sahibinin istəyi, `S.mig.soyuducuM`):** Sublim → Maqnit qrupunun sonunda 🧊 **Soyuducu M 1 ₼** `mq_soyuducu` (hazır alınan ucuz soyuducu maqniti, az sayda). Hər açılışda anbarda adında "soyuducu" olan mal
   yalnız bu düyməyə 1 ədəd qoşulur; v1.16.2 sublim maqnit qaydası (`isMq`) "soyuducu" adlı malları götürmür — qarışmır.
+- **v1.53.0 (sahibinin istəyi):** Studiya kirayəsindən işçiyə **faiz gəlmir** — `noCommL(l)`: düymənin adı və ya satış sətrinin adı "kirayə" (norm `kiray|kirey`) olan sətir İşçi faizinə düşmür
+  (başlıqdakı "% Faizim" nişanı, Hesabat qutusu, İşçi faizi bölməsi). Düyməni sahibi özü yaradıb (17.12 ehtiyatında yox idi); adında "kirayə" qalmalıdır.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,
