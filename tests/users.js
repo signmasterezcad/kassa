@@ -598,6 +598,21 @@ let n = 0;
     const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
+  // v1.54.0: iki kompüter eyni malı qəbul edib — artıq qəbulu yazan kompüter anbardan geri çıxır
+  { const r = await p.evaluate(() => { const M = { id: 'mDup', name: 'Dup mal', unit: 'ədəd', cost: 1, stock: 4, min: 0 }; S.materials.push(M);
+      const P = (id, ts, dev, w) => ({ id, ts, supplier: 'x', pay: 'xfer', xfer: 'trD', worker: w, dev, total: 2, lines: [{ mat: 'mDup', name: 'Dup mal', unit: 'ədəd', qty: 2, total: 2 }] });
+      const d0 = CL.dev; CL.dev = 'devB';
+      S.purchases.push(P('pd1', 1000, 'devA', 'A'), P('pd2', 2000, 'devC', 'B')); upgrade();
+      const a = [M.stock === 4, S.purchases.filter(p => p.xfer === 'trD').length === 2]; // başqa kompüterin artığı — bu kompüter toxunmur
+      S.purchases.find(p => p.id === 'pd2').dev = 'devB'; upgrade();
+      a.push(M.stock === 2, S.purchases.filter(p => p.xfer === 'trD').length === 1, S.purchases.some(p => p.id === 'pd1'));
+      upgrade(); a.push(M.stock === 2); // ikinci dəfə çıxmır
+      CL.dev = d0; S.materials = S.materials.filter(m => m.id !== 'mDup'); S.purchases = S.purchases.filter(p => p.xfer !== 'trD'); return a; });
+  ok(r.every(Boolean), 'v1.54.0: iki dəfə qəbul edilən mal düzəlir ' + JSON.stringify(r));
+    const r2 = await p.evaluate(async () => { S.transfers = S.transfers || []; S.transfers.push({ id: 'trD2', ts: Date.now(), from: 'xx', to: curShop(), mat: 'z', name: 'Dup2', unit: 'ədəd', q: 1, cost: 1, by: 'X', done: { ts: 1, by: 'Leyla' } });
+      const n = S.purchases.length; await acceptTransferSafe('trD2'); const a = S.purchases.length === n && !S.materials.some(m => m.name === 'Dup2');
+      S.transfers = S.transfers.filter(t => t.id !== 'trD2'); return a; });
+  ok(r2, 'v1.54.0: artıq qəbul edilmiş mal ikinci dəfə əlavə olunmur'); }
   // v1.53.0: Studiya kirayəsindən faiz yoxdur
   {const r = await p.evaluate(() => { const bI = JSON.stringify(S.items), bS = S.sales.length, bC = JSON.stringify(S.comm || null);
     S.items.push({ id: 'st_kira', name: 'Studiya kirayəsi', cat: 'studiya', recipe: [], tiers: [[1, 50]] }, { id: 'st_x', name: 'Test sessiya', cat: 'studiya', recipe: [], tiers: [[1, 20]] });

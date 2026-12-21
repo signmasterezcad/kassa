@@ -364,6 +364,9 @@ Foto, çap və xırda promo işləri üçün kassa/anbar proqramı (Windows). Sa
   yalnız bu düyməyə 1 ədəd qoşulur; v1.16.2 sublim maqnit qaydası (`isMq`) "soyuducu" adlı malları götürmür — qarışmır.
 - **v1.53.0 (sahibinin istəyi):** Studiya kirayəsindən işçiyə **faiz gəlmir** — `noCommL(l)`: düymənin adı və ya satış sətrinin adı "kirayə" (norm `kiray|kirey`) olan sətir İşçi faizinə düşmür
   (başlıqdakı "% Faizim" nişanı, Hesabat qutusu, İşçi faizi bölməsi). Düyməni sahibi özü yaradıb (17.12 ehtiyatında yox idi); adında "kirayə" qalmalıdır.
+- **v1.54.0 (sahibinin şikayəti: Hövsan → Mida göndərilən malı Midanın iki kassiri eyni anda qəbul etdi → anbara 2 dəfə düşdü):** səbəb — bulud 30 san.-dən bir yoxlanır, ikinci kompüter "qəbul edilib"i hələ görməmişdi.
+  (1) `acceptTransferSafe` (`data-xfok`): düymə "⏳ yoxlanılır…", əvvəl `cloudPullNow()` (CL.busy kilidi ilə); artıq `done`-dursa "artıq qəbul edilib (kim)" — əlavə olunmur; qəbuldan sonra dərhal `cloudTick()`. İnternet yoxdursa qəbul olunmur.
+  (2) Qəbul alışında `dev` (CL.dev). `upgrade()`-də hər açılış: eyni `xfer` üçün 1-dən çox gələn (`total≥0`) alış varsa, ən erkəni qalır, artıqları **yalnız onu yazan kompüter** (`p.dev`; köhnələrdə `worker` = bu kompüterdəki kassir və birincinin kassirindən fərqli) silir və anbardan say geri çıxır (maya tərs orta), `S.xfFixed` qeydi.
 - **💰 Kassa açılışı / təhvil-təslim** (v0.90.0, sahibinin istəyi): sol menyuda `#btnKassa` (`#kzState` "açıqdır · ad" / "bağlıdır"; hamıya, sahibinin telefonunda yox) → `#ovKassa`.
   `S.cash[gün].log=[{id,t:"open"|"close",ts,by,from,to,expected,counted,taken,left,diff,note}]`, `kzLog()/kzLast()/kzOpen()`.
   Açılış: gözlənilən = son təhvilin `left`; sayılan yazılır, fərq varsa qeyd məcburi; günün ilk açılışı `c.open` olur. Təhvil/bağlanış: sayılan, "sahibə verilən" `taken`,

@@ -889,7 +889,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.53.0";
+const APP_VERSION="1.54.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -1359,6 +1359,16 @@ function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map
     (S.materials||[]).forEach(m=>{if(isS(m))m.name="Çərçivə Sertifikat"});
     S.items.filter(i=>i.id==="cs_sert_ag"||i.id==="cs_sert_qh").forEach(it=>{it.recipe=it.recipe||[];
       const M=(S.materials||[]).filter(isS)[0];if(M&&!it.recipe.some(([m])=>{const X=mat(m);return X&&isS(X)}))it.recipe.push([M.id,1])})}
+  // v1.54.0: şöbələrarası malı iki kompüter eyni anda qəbul edibsə (bulud hələ çatdırmamışdı) — artıq qəbul anbardan geri çıxılır.
+  // Yalnız artıq qəbulu yazan kompüter düzəldir (p.dev), köhnə qeydlərdə — o kassir bu kompüterdədirsə; iki kompüter eyni anda çıxmasın deyə.
+  {const inc=S.purchases.filter(p=>p.pay==="xfer"&&p.xfer&&(+p.total||0)>=0&&(p.lines||[]).every(l=>(+l.qty||0)>0)),G={};
+    inc.forEach(p=>(G[p.xfer]=G[p.xfer]||[]).push(p));
+    let myDev="",nm="";try{myDev=CL.dev||"";nm=me?curName():""}catch(e){}
+    Object.values(G).filter(a=>a.length>1).forEach(a=>{a.sort((x,y)=>x.ts-y.ts||(x.id<y.id?-1:1));const keep=a[0];
+      a.slice(1).forEach(p=>{const mine=p.dev?(!!myDev&&p.dev===myDev):(!!nm&&p.worker===nm&&p.worker!==keep.worker);if(!mine)return;
+        (p.lines||[]).forEach(l=>{const M=mat(l.mat);if(!M)return;const q=+l.qty||0,st=+M.stock||0,c=q?(+l.total||0)/q:0;
+          if(st-q>0)M.cost=Math.max(0,(st*(+M.cost||0)-q*c)/(st-q));M.stock=Math.round((st-q)*1e6)/1e6});
+        S.purchases=S.purchases.filter(x=>x!==p);(S.xfFixed=S.xfFixed||[]).push({ts:Date.now(),xfer:p.xfer,name:(p.lines||[]).map(l=>l.name+" ×"+l.qty).join(", "),by:p.worker})})})}
   // v1.36.0 (sahibinin istəyi): A4 kağızı "paçka" vahidi ilə, amma 1 vərəqin qiyməti ilə yazılıbsa (maya < 0.05) — vahid vərəqdir (say dəyişmir)
   (S.materials||[]).forEach(m=>{if(m.unit==="paçka"&&/a4/.test(norm(m.name))&&(+m.cost||0)<0.05){m.unit="vərəq";(S.purchases||[]).forEach(p=>(p.lines||[]).forEach(l=>{if(l.mat===m.id&&l.unit==="paçka")l.unit="vərəq"}))}});
   // v1.50.0 (sahibinin təsdiqi: "Çərçivə 15x21" və "15x21 Standart Çərçivə" eyni çərçivədir): köhnənin adı yenisi kimi olur → aşağıdakı qayda ikisini bir mala birləşdirir
@@ -2243,6 +2253,16 @@ function sendTransfer(mid,q,to,amt){const m=mat(mid);q=Math.round((+q||0)*1e6)/1
     lines:[{mat:m.id,name:m.name,unit:m.unit||"ədəd",qty:-q,total:-tc}]});
   save();toast(`🔁 ${fmtN(q)} ${m.unit||"ədəd"} ${m.name} → ${shopNm(to)} göndərildi. Orada "Qəbul et" basılanda anbara düşəcək.`);return true}
 const xfMat=t=>matByName(t.name),xfUnitBad=t=>{const m=xfMat(t);return m&&(m.unit||"ədəd")!==(t.unit||"ədəd")?m.unit||"ədəd":""};
+// v1.54.0: qəbuldan əvvəl buluddan son vəziyyət alınır — başqa kompüter artıq qəbul edibsə ikinci dəfə əlavə olunmur
+let xfBusy=false;
+async function acceptTransferSafe(id){if(xfBusy)return;xfBusy=true;
+  document.querySelectorAll(`[data-xfok="${id}"]`).forEach(b=>{b.disabled=true;b.textContent="⏳ yoxlanılır…"});
+  try{if(CL.on&&CL.cfg){let w=0;while(CL.busy&&w<100){await new Promise(r=>setTimeout(r,100));w++}
+      CL.busy=true;try{await cloudPullNow()}catch(e){toast("⚠ Buluda qoşulmaq olmadı — internet gələndə yenidən basın");return}finally{CL.busy=false}}
+    const t=(S.transfers||[]).find(x=>x.id===id);
+    if(t&&t.done){toast(`ℹ Bu mal artıq qəbul edilib${t.done.by?" ("+t.done.by+")":""} — ikinci dəfə əlavə olunmadı`);return}
+    acceptTransfer(id);if(CL.on)cloudTick()}
+  finally{xfBusy=false;renderHeader();if(!$("ovRep").hidden)renderRep()}}
 function acceptTransfer(id){const t=(S.transfers||[]).find(x=>x.id===id);if(!t||t.done||t.to!==curShop())return;
   // v1.31.0 (audit): iki şöbədə vahid fərqlidirsə (məs. vərəq / paçka) say anbarı pozardı — əvvəl vahidi eyniləşdirmək lazımdır
   const bu=xfUnitBad(t);if(bu){toast(`⚠ "${t.name}" göndərilib ${t.unit||"ədəd"} ilə, bu şöbədə isə vahidi "${bu}"-dir. Əvvəl 📦 Anbar → Materiallar-da vahidi/adı düzəldin (və ya admin malı ayrı adla qəbul etsin)`);return}
@@ -2252,7 +2272,7 @@ function acceptTransfer(id){const t=(S.transfers||[]).find(x=>x.id===id);if(!t||
   m.stock=Math.round(((+m.stock||0)+q)*1e6)/1e6;t.done={ts:Date.now(),by:curName()};
   // v1.18.0: qəbul edən şöbənin alış xərcinə yazılır (göndərəndə orada çıxılmışdı)
   const tc=Math.round(q*(+t.cost||0)*100)/100;
-  S.purchases.push({id:newId("p"),ts:Date.now(),supplier:`🔁 ${shopNm(t.from)} şöbəsindən gəldi`,pay:"xfer",xfer:t.id,worker:curName(),total:tc,
+  S.purchases.push({id:newId("p"),ts:Date.now(),supplier:`🔁 ${shopNm(t.from)} şöbəsindən gəldi`,pay:"xfer",xfer:t.id,worker:curName(),dev:CL.dev||"",total:tc,
     lines:[{mat:m.id,name:m.name,unit:m.unit||"ədəd",qty:q,total:tc}]});
   upgrade();save();renderHeader();if(!$("ovRep").hidden)renderRep();toast(`✓ ${fmtN(q)} ${t.unit||"ədəd"} ${t.name} anbara əlavə olundu`)}
 function xfHist(){const L=(S.transfers||[]).filter(t=>t.from===curShop()||t.to===curShop()).sort((a,b)=>b.ts-a.ts).slice(0,50);if(!L.length)return"";
@@ -4181,7 +4201,7 @@ async function fillBackupList(){
 function backupText(){return JSON.stringify({app:"KASSA",version:APP_VERSION,exported:new Date().toISOString(),data:S},null,1)}
 
 document.addEventListener("click",e=>{const x=e.target.closest("[data-xfok],[data-xf],[data-xfgo],[data-xfx]");if(!x)return;
-  if(x.dataset.xfok){acceptTransfer(x.dataset.xfok);return}
+  if(x.dataset.xfok){acceptTransferSafe(x.dataset.xfok);return}
   if(x.dataset.xf){xfOpen=xfOpen===x.dataset.xf?null:x.dataset.xf;renderRep();setTimeout(()=>$("xf_q")?.focus(),0);return}
   if(x.hasAttribute("data-xfx")){xfOpen=null;renderRep();return}
   if(x.dataset.xfgo){if(sendTransfer(x.dataset.xfgo,parseFloat(String($("xf_q")?.value||"").replace(",",".")),$("xf_to")?.value,String($("xf_amt")?.value||"").replace(",",".").trim())){xfOpen=null;renderRep();renderHeader()}}});
