@@ -598,6 +598,13 @@ let n = 0;
     const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
+  // v1.55.0: A3 Sticker 7 ₼ + anbardakı A3 sticker malına qoşulur
+  { const r = await p.evaluate(() => { const bM = JSON.stringify(S.materials); const it = S.items.find(i => i.id === 'pq_a3stk');
+      const a = [!!it && it.cat === 'poli' && !it.parent && it.tiers[0][1] === 7];
+      S.materials.push({ id: 'mA3s', name: 'A3 Sticker', unit: 'vərəq', stock: 50, cost: 0.5, min: 0 }); upgrade();
+      a.push(it.recipe.some(([m, q]) => m === 'mA3s' && q === 1), !S.items.filter(i => i.parent === 'g_a3').some(i => (i.recipe || []).some(([m]) => m === 'mA3s')));
+      it.recipe = it.recipe.filter(([m]) => m !== 'mA3s'); S.materials = JSON.parse(bM); return a; });
+  ok(r.every(Boolean), 'v1.55.0: A3 Sticker düyməsi və anbara qoşulma ' + JSON.stringify(r)); }
   // v1.54.0: iki kompüter eyni malı qəbul edib — artıq qəbulu yazan kompüter anbardan geri çıxır
   { const r = await p.evaluate(() => { const M = { id: 'mDup', name: 'Dup mal', unit: 'ədəd', cost: 1, stock: 4, min: 0 }; S.materials.push(M);
       const P = (id, ts, dev, w) => ({ id, ts, supplier: 'x', pay: 'xfer', xfer: 'trD', worker: w, dev, total: 2, lines: [{ mat: 'mDup', name: 'Dup mal', unit: 'ədəd', qty: 2, total: 2 }] });
