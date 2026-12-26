@@ -390,6 +390,11 @@ label.f select,label.f input{background:var(--panel2);border:1px solid var(--lin
 .kpi span{display:block;color:var(--muted);font-size:12px}
 .kpi b{font-size:22px}
 .tw{overflow-x:auto}
+/* v1.56.0: Anbar cədvəllərində başlıq sətri sürüşdürəndə yerində qalır (cədvəl öz qutusunda sürüşür) */
+.tw.stk{max-height:calc(90vh - 280px);overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tw.stk th{position:sticky;top:0;z-index:2;background:var(--panel2);box-shadow:0 1px 0 var(--line)}
+.modal.max .tw.stk{max-height:calc(100vh - 240px)}
+@media print{.tw.stk{max-height:none;overflow:visible}}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -889,7 +894,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.55.0";
+const APP_VERSION="1.56.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -3929,14 +3934,14 @@ function renderRep(){
   if(rtab==="low"){
     const low=S.materials.filter(m=>m.stock<=m.min).sort((a,b)=>(a.stock-a.min)-(b.stock-b.min));
     h=low.length?`<p class="sub">Qalığı minimum həddə və ya ondan aşağı düşən materiallar. Minimumu “Materiallar” tabında dəyişə bilərsiniz.</p>
-      <div class="tw"><table><tr><th>Material</th><th class="n">Qalıq</th><th class="n">Minimum</th><th>Vəziyyət</th></tr>
+      <div class="tw stk"><table><tr><th>Material</th><th class="n">Qalıq</th><th class="n">Minimum</th><th>Vəziyyət</th></tr>
       ${low.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td><b>${esc(m.name)}</b></td><td class="n">${fmtN(m.stock)} ${esc(m.unit||"")}</td><td class="n">${m.min}</td><td>${m.stock<=0?'<span class="pill bad">Bitib</span>':'<span class="pill warn">Az qalıb</span>'}</td></tr>`).join("")}</table></div>
       <p class="sub">Alanda: 💸 Xərclər → 📦 Mal alışı — anbar özü artır.</p>`
       :`<p class="sub empty-grp">✓ Bütün materiallar kifayət qədərdir${S.materials.length?"":" (hələ material yoxdur — “Materiallar” tabında əlavə edin)"}.</p>`;
   }
   if(rtab==="anbar"){const SM=can("stockMat"),XF=xfCan();
     h=`<p class="sub">Sayım: rəfdə saydığınız rəqəmi "Faktiki" xanasına yazın. Fərq qeydə alınmayan zay və ya itkidir. "Alış" xanasına yeni gələn kağızı yazın.</p>
-    <div class="tw"><table><tr><th>Material</th><th class="n">Maya</th><th class="n">Sistemdə</th><th class="n">Faktiki</th><th class="n">Alış (+)</th><th>Vəziyyət</th>${XF?"<th>Şöbəyə</th>":""}</tr>
+    <div class="tw stk"><table><tr><th>Material</th><th class="n">Maya</th><th class="n">Sistemdə</th><th class="n">Faktiki</th><th class="n">Alış (+)</th><th>Vəziyyət</th>${XF?"<th>Şöbəyə</th>":""}</tr>
     ${S.materials.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td>${esc(m.name)}</td><td class="n">${SM?`<input id="c_${m.id}" type="number" step="0.01" value="${m.cost}">`:(can("cost")?m2(m.cost):"—")}</td><td class="n">${fmtN(m.stock)}</td>
       <td class="n"><input id="f_${m.id}" type="number" step="any" min="0" placeholder="${+(+m.stock).toFixed(3)}"></td><td class="n">${SM?`<input id="b_${m.id}" type="number" step="any" min="0" placeholder="0">`:"—"}</td>
       <td>${m.stock<=m.min?`<span class="pill warn">Az qalıb (min ${m.min})</span>`:`<span class="pill ok">Normal</span>`}</td>${XF?`<td><button class="btn ghost sm" data-xf="${m.id}" ${m.stock>0?"":"disabled"} title="Başqa şöbəyə göndər">🔁 Göndər</button></td>`:""}</tr>
@@ -4091,7 +4096,7 @@ function openSet(tab,sc){mode="set";rtab=tab;if(sc)setCat=sc;$("ovRep").hidden=f
 // ---------- Admin: materiallar və işçilər ----------
 function renderMatAdmin(){
   return `<p class="sub">Material adını, mayasını (1 vərəq / ədəd üçün alış qiyməti) və minimum qalığı dəyişin. Qalıq "Anbar / Sayım" bölməsindən dəyişir.</p>
-  <div class="tw"><table><tr><th>Material</th><th>Vahid</th><th class="n">Maya ₼</th><th class="n">Min. qalıq</th><th class="n">Qalıq</th><th>📷 Barkod</th><th class="n" title="1 dəfə oxudanda anbara neçə düşür">1 barkodda</th><th></th></tr>
+  <div class="tw stk"><table><tr><th>Material</th><th>Vahid</th><th class="n">Maya ₼</th><th class="n">Min. qalıq</th><th class="n">Qalıq</th><th>📷 Barkod</th><th class="n" title="1 dəfə oxudanda anbara neçə düşür">1 barkodda</th><th></th></tr>
   ${S.materials.map(m=>`<tr data-sq="${esc(norm(m.name))}"><td><input id="m_n_${m.id}" value="${esc(m.name)}" class="wide"></td>
     <td><select id="m_u_${m.id}">${[...new Set([...UNITS,m.unit||"ədəd"])].map(u=>`<option value="${esc(u)}" ${u===(m.unit||"ədəd")?"selected":""}>${esc(u)}</option>`).join("")}</select></td>
     <td class="n"><input id="m_c_${m.id}" type="number" step="0.001" value="${m.cost}"></td>
