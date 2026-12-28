@@ -456,7 +456,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) process
   const inMonth = await p.evaluate(() => new Date(Date.now() - 3 * 864e5).getMonth() === new Date().getMonth());
   ok(!inMonth || (rb.includes('Günü seçin') && rb.includes('Kassa hər gün ayrıca')), 'Bu ay: Kassadakı Pul — günlər siyahısı, kassa bir gün üçün');
   await p.evaluate(() => repGo(''));
-  ok(await p.isHidden('#rtabs') && await p.locator('#rbody [data-ks]').evaluateAll(b => b.map(x => x.dataset.ks).join('|')) === 'nağd|kart|borc|kassapul|artiq|suppdebt|zay|xerc|anbarpul|menfeet|alver|faiz', 'Hesabatda tab yoxdur — 11 qutu (admin)');
+  ok(await p.isHidden('#rtabs') && await p.locator('#rbody [data-ks]').evaluateAll(b => b.map(x => x.dataset.ks).join('|')) === 'nağd|kart|borc|kassapul|artiq|suppdebt|zay|xerc|anbarpul|menfeet|alver|kassir|faiz', 'Hesabatda tab yoxdur — 12 qutu (admin)');
   await p.evaluate(() => repGo('')); await p.evaluate(() => rrSet('all')); ok(!(await p.$('.kback')), 'Ümumi Satış: təfərrüat əvvəl bağlıdır'); await p.click('[data-ks=kart]');
   ok(await p.isVisible('.kback') && (await p.textContent('.kback h3')).includes('Kart satış') && !(await p.$('.kboxes')) && !(await p.$('#k_open')), 'Kart qutusuna basanda tam səhifə: yalnız təfərrüat, qutular və kassa yoxdur');
   await p.click('.kback [data-ks=""]'); ok(!(await p.$('.kback')) && await p.isVisible('.kboxes'), '← Geri: əsas səhifə');

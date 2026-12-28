@@ -598,6 +598,16 @@ let n = 0;
     const L = S.materials.filter(m => /15x21/.test(m.name) && /rçiv/.test(m.name)), res = [L.length === 1 && L[0].stock === 41 && L[0].id === 'mF1'];
     S.items = JSON.parse(bI); S.materials = JSON.parse(bM); return res; });
   ok(r.every(Boolean), 'v1.50.0: 15x21 çərçivə malları birləşdi ' + JSON.stringify(r));}
+  // v1.57.0: Hesabat → 🧑‍💼 Kassirlər üzrə satış (yalnız admin)
+  { const r = await p.evaluate(() => { const now = Date.now(); const keep = S.sales.slice();
+      S.sales.push({ id: 'kq1', ts: now, total: 10, sub: 10, pay: 'nağd', worker: 'KsA', lines: [{ id: 'x', name: 'A', q: 1, sum: 10, cost: 0 }] },
+        { id: 'kq2', ts: now, total: 8, sub: 8, pay: 'qarış', split: { nağd: 5, kart: 3 }, worker: 'KsA', lines: [{ id: 'x', name: 'A', q: 1, sum: 8, cost: 0 }] },
+        { id: 'kq3', ts: now, total: 4, sub: 4, pay: 'kart', worker: 'KsB', lines: [{ id: 'x', name: 'A', q: 1, sum: 4, cost: 0 }] });
+      const adm = TAB_PERM.kassir === '_admin' && RT_REP.some(([k]) => k === 'kassir');
+      $("ovRep").hidden = false; mode = "rep"; rFrom = rTo = dayKey(now); repGo('kassir'); const t = $("rbody").textContent;
+      const res = [adm, t.includes('KsA'), t.includes('18.00 ₼'), t.includes('15.00'), t.includes('KsB')];
+      repGo(''); S.sales = keep; $("ovRep").hidden = true; return res; });
+    ok(r.every(Boolean), 'v1.57.0: Kassirlər üzrə satış qutusu ' + JSON.stringify(r)); }
   // v1.55.0: A3 Sticker 7 ₼ + anbardakı A3 sticker malına qoşulur
   { const r = await p.evaluate(() => { const bM = JSON.stringify(S.materials); const it = S.items.find(i => i.id === 'pq_a3stk');
       const a = [!!it && it.cat === 'poli' && !it.parent && it.tiers[0][1] === 7];

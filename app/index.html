@@ -894,7 +894,7 @@ let S=null, firstRun=false, migrated=false, PATHS=null, backups=null, loadBroken
 // Sinxron: kompüter (exe) və telefon eyni məlumatı versiya ilə yazır. Arada o biri yazıbsa, iki tərəfin dəyişikliyi birləşdirilir.
 const SYNC=typeof window.erpLoadV==="function";
 let syncVer=0, syncBase=null, pushing=false, pushAgain=false, pushT=null, syncOnline=true;
-const APP_VERSION="1.56.0";
+const APP_VERSION="1.57.0";
 // köhnə versiyadan gələn məlumatda çatışmayan sahələri tamamla
 const kidsOf=id=>S.items.filter(i=>i.parent===id);
 function upgrade(){if(!S.cats)S.cats=DEFAULT_CATS.filter(c=>c[0]!=="search").map(([id,name])=>({id,name}));S.workers=S.workers?.length?S.workers:["Admin"];S.sales=S.sales||[];S.purchases=S.purchases||[];S.expenses=S.expenses||[];S.recurring=S.recurring||[];S.cash=S.cash||{};
@@ -2129,7 +2129,7 @@ const PERMS=[
 const KASSIR_DEFAULT={zay:1,hist:1,custSale:1,disc:1,expBuy:1,expOther:1,expDebt:1,expDel:1,tip:1,payCard:1,paySplit:1,clearOrder:1,free:1,kassa:1,upd:1,_v2:1,_alv:1};
 // Hesabatdakı Nağd/Kart/Nisyə/Kassadakı pul qutularının icazəsi
 const PK={"nağd":"rb_nagd","kart":"rb_kart","borc":"rb_nisye","kassapul":"rb_kassapul"};
-const TAB_PERM={faiz:"_admin",artiq:"rb_artiq",suppdebt:"suppDebt",kassa:"reports",nagd:"reports",kart:"reports",nisye:"reports",xerc:"rb_xerc",anbarpul:"rb_anbarpul",menfeet:"rb_menfeet",alver:"rb_alver",pnl:"cost",borc:"reports",low:"stock",gun:"reports",ay:"cost",mal:"cost",zay:"rb_zay",anbar:"stock",bolme:"edit",admin:"edit",mat:"stockMat",backup:"backup"};
+const TAB_PERM={faiz:"_admin",kassir:"_admin",artiq:"rb_artiq",suppdebt:"suppDebt",kassa:"reports",nagd:"reports",kart:"reports",nisye:"reports",xerc:"rb_xerc",anbarpul:"rb_anbarpul",menfeet:"rb_menfeet",alver:"rb_alver",pnl:"cost",borc:"reports",low:"stock",gun:"reports",ay:"cost",mal:"cost",zay:"rb_zay",anbar:"stock",bolme:"edit",admin:"edit",mat:"stockMat",backup:"backup"};
 let me=null, loginSel=null, pinBuf="", pinErr="";
 const isAdmin=()=>me?.role==="admin";
 const can=p=>!!me&&(me.role==="admin"||(p==="exp"?["expBuy","expOther","expDebt"].some(k=>!!me.perms?.[k]):!!me.perms?.[p]));
@@ -3673,7 +3673,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-rr],[data-
 // v1.5.0: dövr — yalnız Bu gün, Dünən, Gün seç, Tarix aralığı (sahibinin istəyi). rrSet testlər üçün qalır.
 window.rrSet=k=>{[rFrom,rTo]=rrPreset(k);renderRep()};
 document.addEventListener("change",e=>{if(e.target.id==="r_day"){if(e.target.value){rFrom=rTo=e.target.value;renderRep()}return}if(e.target.id==="r_from"){rFrom=e.target.value;renderRep()}else if(e.target.id==="r_to"){rTo=e.target.value;renderRep()}});
-const RT_REP=[["kassa","📊 Ümumi Satış"],["artiq","🪙 Artıq ödəmə"],["suppdebt","🚚 Bizim borclarımız"],["zay","🗑️ Zay olan pul"],["xerc","🧾 Xərclər"],["anbarpul","📦 Anbarda qalan pul"],["menfeet","📈 Xalis Gəlir"],["alver","🏪 Alver və xərclər"],["faiz","👥 İşçi faizi"]];
+const RT_REP=[["kassa","📊 Ümumi Satış"],["artiq","🪙 Artıq ödəmə"],["suppdebt","🚚 Bizim borclarımız"],["zay","🗑️ Zay olan pul"],["xerc","🧾 Xərclər"],["anbarpul","📦 Anbarda qalan pul"],["menfeet","📈 Xalis Gəlir"],["alver","🏪 Alver və xərclər"],["kassir","🧑‍💼 Kassirlər üzrə satış"],["faiz","👥 İşçi faizi"]];
 // 📦 Anbar (v0.38.0: Hesabatdan və Ayarlardan ayrıca düyməyə köçdü)
 const RT_STOCK=[["anbar","Qalıq / Sayım"],["mat","Materiallar"],["low","⚠ Az qalanlar"]];
 const stockTabs=()=>RT_STOCK.filter(([k])=>can(k==="mat"?"stockMat":"stock"));
@@ -3758,6 +3758,7 @@ function renderRep(){
       anbarpul:()=>m2(S.materials.reduce((a,m)=>a+Math.max(0,+m.stock||0)*(+m.cost||0),0))+" ₼",
       menfeet:()=>m2(sales.reduce((a,s)=>a+s.total-s.lines.reduce((b,l)=>b+(l.cost||0),0),0)-wc-sumE)+" ₼",
       alver:()=>m2(ALV().left)+" ₼",
+      kassir:()=>new Set(sales.map(s=>s.worker||"—")).size+" kassir",
       faiz:()=>{const C=S.comm||{},rate=cid=>C.rates&&C.rates[cid]!=null?+C.rates[cid]:(cid==="studiya"?10:5);let p=0;
         sales.forEach(s=>{const f=s.sub&&s.disc?s.total/s.sub:1;s.lines.forEach(l=>{if(!l.from&&!noCommL(l))p+=l.sum*f*rate(item(l.id)?.cat||"?")/100})});return m2(p)+" ₼"}};
     V.kassapul=()=>m2(cashDay(one?rFrom:(rTo||dayKey(Date.now()))).should)+" ₼";
@@ -3809,6 +3810,18 @@ function renderRep(){
   }
    h+=x;}
   // v0.98.0 (sahibinin istəyi): 🪙 Artıq ödəmə — müştərinin "üstü qalsın" dediyi pul (sale.tip). Kassir (növbə), xidmət, gün və ay üzrə.
+  // v1.57.0 (sahibinin istəyi): 🧑‍💼 Kassirlər üzrə satış — yalnız admin. Dövrdə hər kassirin satışı: nağd / kart / nisyə / cəmi (endirim çıxılıb, qaytarma mənfi).
+  if(rt==="kassir"){
+    const W={},D={},ws=[];sales.forEach(s=>{const w=s.worker||"—",x=W[w]||(W[w]={n:0,c:0,k:0,b:0,t:0,r:0,rv:0,d:0,tip:0});if(!ws.includes(w))ws.push(w);
+      if(s.total<0){x.r++;x.rv+=s.total}else x.n++;x.c+=payPart(s,"nağd");x.k+=payPart(s,"kart");x.b+=payPart(s,"borc");x.t+=s.total;x.d+=+s.disc||0;x.tip+=+s.tip>0?+s.tip:0;
+      const dk=dayKey(s.ts),y=D[dk]||(D[dk]={});y[w]=(y[w]||0)+s.total});
+    const L=Object.entries(W).sort((a,b)=>b[1].t-a[1].t),tot=L.reduce((a,[,x])=>a+x.t,0);
+    h+=`<div class="kpis"><div class="kpi hero"><span>🧑‍💼 Cəmi satış — ${esc(rTitle)}</span><b>${m2(tot)} ₼</b><span>${L.length} kassir</span></div>
+      ${L.slice(0,3).map(([w,x],i)=>`<div class="kpi"><span>${["🥇","🥈","🥉"][i]} ${esc(w)}</span><b>${m2(x.t)} ₼</b><span>${x.n} satış${tot>0?" · "+Math.round(x.t/tot*100)+"%":""}</span></div>`).join("")}</div>
+      <h4>👥 Hər kassir</h4>${tbl(["Kassir","#Satış","#💵 Nağd","#💳 Kart","#📝 Nisyə","#↩️ Qaytarma","#🏷️ Endirim","#🪙 Artıq ödəmə","#Cəmi","#Pay"],L.map(([w,x])=>`<tr><td><b>${esc(w)}</b></td><td class="n">${x.n}</td><td class="n">${m2(x.c)}</td><td class="n">${m2(x.k)}</td><td class="n">${m2(x.b)}</td><td class="n">${x.r?x.r+" · "+m2(x.rv):"—"}</td><td class="n">${x.d?m2(x.d):"—"}</td><td class="n">${x.tip?m2(x.tip):"—"}</td><td class="n"><b>${m2(x.t)} ₼</b></td><td class="n">${tot>0?Math.round(x.t/tot*100)+"%":"—"}</td></tr>`),"Bu dövrdə satış yoxdur.")}
+      <p class="sub">Cəmi = endirim çıxılmış satış, qaytarma çıxılıb (Nağd + Kart + Nisyə). 🪙 Artıq ödəmə cəmə daxil deyil. Satış kassiri — satışı kim vurubsa.</p>
+      ${Object.keys(D).length>1?`<h4>📅 Günlər üzrə</h4>${tbl(["Gün"].concat(ws.map(w=>"#"+esc(w))).concat(["#Cəmi"]),dk2(D).map(k=>`<tr><td><button class="link" data-rd="${k}">${fdk(k)}</button></td>${ws.map(w=>`<td class="n">${D[k][w]?m2(D[k][w]):"—"}</td>`).join("")}<td class="n"><b>${m2(Object.values(D[k]).reduce((a,v)=>a+v,0))}</b></td></tr>`))}`:""}`;
+  }
   if(rt==="artiq"){
     const tl=sales.filter(s=>+s.tip>0),tt=tl.reduce((a,s)=>a+s.tip,0),bw={},bd={},bm={},bi={};
     tl.forEach(s=>{const w=s.worker||"—",d=dayKey(s.ts),m=monKey(s.ts);(bw[w]=bw[w]||{n:0,v:0}).n++;bw[w].v+=s.tip;(bd[d]=bd[d]||{n:0,v:0}).n++;bd[d].v+=s.tip;(bm[m]=bm[m]||{n:0,v:0}).n++;bm[m].v+=s.tip;
